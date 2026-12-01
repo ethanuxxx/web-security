@@ -2,6 +2,7 @@
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>活動 - 弦川票務</title><link rel="stylesheet" href="style.css"></head>
 <body>
+<!-- TODO: 移除 /debug 除錯頁 -->
 <header class="site"></header>
 <main>
 <div id="out"></div>
@@ -10,11 +11,25 @@
 <script src="static/app.js"></script>
 <script src="common.js"></script>
 <script src="data.js"></script>
+<script src="shop.js"></script>
 <script>
 var out = document.getElementById("out");
 var id = new URLSearchParams(location.search).get("eventId");
 var e = Object.prototype.hasOwnProperty.call(EVENTS, id) ? EVENTS[id] : null;
-if (!e) { var p = document.createElement("p"); p.textContent = "找不到活動"; out.appendChild(p); }
+if (id !== null && !/^\d+$/.test(id)) {
+  // eventId 不是數字：模擬網站程式沒有處理這種輸入而丟出的未處理錯誤（真正的伺服器會回 500）
+  document.title = "500 Internal Server Error";
+  var esc = function (t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;"); };
+  out.innerHTML = '<div class="errpage"><h1>Internal Server Error</h1>' +
+    '<pre>error: invalid input syntax for type integer: "' + esc(id) + '"\n' +
+    '    query: SELECT id, title, venue_id, price, date FROM events WHERE id = $1\n' +
+    '    at getEvent (/var/www/tickets/routes/events.js:14:19)\n' +
+    '    at Layer.handle [as handle_request] (/var/www/tickets/node_modules/express/lib/router/layer.js:95:5)\n' +
+    '    at next (/var/www/tickets/node_modules/express/lib/router/route.js:137:13)\n' +
+    '    at Route.dispatch (/var/www/tickets/node_modules/express/lib/router/route.js:112:3)</pre>' +
+    '<p class="meta">Express 4.17.1</p></div>';
+}
+else if (!e) { var p = document.createElement("p"); p.textContent = "找不到活動"; out.appendChild(p); }
 else {
   document.title = e.title + " - 弦川票務";
   out.innerHTML = '<div class="detail"><div class="poster">' + posterSVG(e, 640, 400) + '</div><div class="side"><span class="tag"></span><h1 style="margin-top:8px"></h1><p class="meta" id="bl"></p>' +
@@ -28,13 +43,34 @@ else {
   document.getElementById("p1").textContent = e.price; document.getElementById("p2").textContent = e.student;
   var buy = document.getElementById("buy");
   if (currentUser()) {
-    buy.innerHTML = '<p class="meta" id="sale" style="margin:0 0 10px"></p><button type="button" id="b" style="width:100%" disabled>訂票</button>';
-    document.getElementById("sale").textContent = "本場次將於 " + e.sale + " 12:00 開賣";
+    buy.remove();   // 登入後改由下方「加入購物車」購票，不再顯示未開賣的訂票按鈕
   } else {
     buy.innerHTML = '<a class="btn" id="b" style="width:100%;text-align:center"></a>';
     var b = document.getElementById("b"); b.textContent = "訂票";
     b.href = "login.html?next=" + encodeURIComponent("event.html?eventId=" + id);
   }
+  if (currentUser()) addCartForm(id);
+}
+// 加入購物車（POST /cart）：數量只在前端限制（max 屬性與下面的 JavaScript），伺服器端照收
+function addCartForm(id) {
+  var sec = document.createElement("section");
+  sec.className = "panel addcart"; sec.id = "addcart";
+  sec.innerHTML = '<h2>加入購物車</h2><form id="af" method="post" action="cart.html" novalidate><input type="hidden" name="eventId">' +
+    '<div><label for="tt">票種</label><select id="tt" name="ticket"><option value="full">全票</option><option value="student">學生票</option></select></div>' +
+    '<div><label for="qty">數量</label><input id="qty" name="quantity" type="number" min="1" max="4" value="1"></div>' +
+    '<button type="submit">加入購物車</button></form><p class="meta">每場活動每筆訂單最多 4 張</p><p class="note" id="amsg" role="status"></p>';
+  out.appendChild(sec);
+  var f = document.getElementById("af"); f.eventId.value = id;
+  f.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var m = document.getElementById("amsg"), q = Number(f.quantity.value), u = currentUser(), have = 0;
+    cartOf(u).items.forEach(function (it) { if (it.kind === "ticket" && String(it.eventId) === String(id)) have += it.quantity; });
+    if (!/^\d+$/.test(f.quantity.value) || q < Number(f.quantity.min) || q > Number(f.quantity.max)) { m.textContent = "數量必須是 1 到 4 張"; return; }
+    if (have + q > 4) { m.textContent = "每場活動每筆訂單最多 4 張，購物車裡已有 " + have + " 張"; return; }
+    var err = addToCart(u, f.eventId.value, f.ticket.value, q);
+    if (err) { m.textContent = err; return; }
+    m.innerHTML = '已加入購物車。<a href="cart.html">前往購物車</a>';
+  });
 }
 </script>
 </body></html>

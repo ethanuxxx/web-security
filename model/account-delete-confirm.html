@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>刪除帳號 - 弦川票務</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="site"></header>
+<main>
+<h1>刪除帳號</h1>
+<form class="panel center" id="f" hidden>
+<p>確定要刪除帳號 <b id="who"></b> 嗎？這個動作無法復原。</p>
+<input type="hidden" name="csrf" id="csrf">
+<button type="submit" class="wide">是</button>
+<a class="btn wide ghost" href="account.html">取消</a>
+</form>
+<p class="note" id="msg" role="status"></p>
+</main>
+<footer class="site"></footer>
+<script src="static/app.js"></script>
+<script src="common.js"></script>
+<script src="data.js"></script>
+<script>
+// GET /account/delete/confirm 的確認頁；按「是」才模擬 POST /account/delete（帶 csrf）
+var u = currentUser(), f = document.getElementById("f"), msg = document.getElementById("msg");
+if (!u) location.replace("login.html");
+else {
+  f.hidden = false;
+  document.getElementById("who").textContent = u;
+  document.getElementById("csrf").value = csrfOf(u);
+  f.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    if (String(new FormData(f).get("csrf")) !== csrfOf(u)) { msg.textContent = "CSRF token 不正確，請求被拒絕"; return; }
+    var d = store.get("deleted", []); d.push(u); store.set("deleted", d);
+    clearSession(); showLoggedOutNav();
+    f.hidden = true;
+    msg.textContent = "帳號 " + u + " 已刪除，已登出。";
+    var a = document.createElement("a"); a.href = "index.html"; a.textContent = "回活動列表";
+    msg.appendChild(document.createTextNode("　")); msg.appendChild(a);
+  });
+}
+</script>
+</body></html>

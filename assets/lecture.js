@@ -20,6 +20,10 @@
   });
   var total = pages.length;
   var HASH = /^#sec-([a-z0-9-]+)(?:\.(\d+))?$/;
+  /* 內嵌模式（?embed=1）：節頁對照模式把授課頁放在 iframe 裡。離開的動作（Esc、L、離開鈕）不導向別頁，
+   * 改用 postMessage 通知父頁關掉對照模式；父頁也用 postMessage 叫這裡跳到某一頁。其餘功能照舊。 */
+  var EMBED = /(^|[?&])embed=1(&|$)/.test(location.search) && window.parent !== window;
+  var PARENT_ORIGIN = location.origin === "null" ? "*" : location.origin;
   var bodies = [];             // 每節正文（隱藏容器），只有有投影片的節才有
   function sec() { return sections[pages[idx].si] || {}; }
   function byId(si, id) {
@@ -141,6 +145,7 @@
       if (x.ph.parentNode) x.ph.parentNode.replaceChild(node, x.ph);
       node.style.removeProperty("--lec-ts");
       node.style.removeProperty("height");
+      [].slice.call(node.querySelectorAll(":scope > svg")).forEach(function (sv) { ["width", "height", "flex", "max-width"].forEach(function (p) { sv.style.removeProperty(p); }); if (sv.getAttribute("style") === "") sv.removeAttribute("style"); });
       shotImgs(node).forEach(function (im) { im.style.removeProperty("width"); im.style.removeProperty("height"); if (im.getAttribute("style") === "") im.removeAttribute("style"); });
       node.classList.remove("lec-ts-wrap");
       node.style.removeProperty("width"); node.style.removeProperty("flex"); node.style.removeProperty("max-height");
@@ -189,26 +194,74 @@
       stage.style.setProperty("--lec-scale", s.toFixed(3));
     }
   }
-  /* 請求／回應框與多個物件：字級整體縮小，直到全部（含間距）放進視覺區，不裁切 */
+  /* 請求／回應框與多個物件（上下排）：每個物件都依內容取自然高度（flex: none，不被壓縮或裁切），
+     再用同一個比例 s 整體縮小，直到全部（含間距）放進視覺區：
+     表格、程式碼、請求框縮字級（--lec-scale）；tsplit 縮 --lec-ts；SVG 圖的寬高設成 viewBox × 基準 × s
+     （基準為 SVG_UNIT，但不超過視覺區寬）；截圖 img 為屬性尺寸 × s（上限為圖檔原尺寸）。
+     只有 SVG 圖（沒有其他種類）時維持原本的平分高度，SVG 自己等比縮放。 */
   function fitStack(stage) {
-    var s = 1, shots = shown.filter(function (x) { return shotImgs(x.node).length; });
-    shots.forEach(function (x) { x.node.style.flex = "none"; x.node.style.height = "auto"; });   // 截圖 figure 依內容高，圖片隨 s 等比縮放
     stage.style.setProperty("--lec-scale", "1");
-    for (var k = 0; k < (shots.length ? 48 : 24); k++) {
-      shots.forEach(function (x) {
-        var nat = shotImgs(x.node)[0].naturalWidth;
-        var cap = nat ? Math.min(1, nat / (+shotImgs(x.node)[0].getAttribute("width") || nat)) : 1;
-        shotImgs(x.node).forEach(function (im) {
-          im.style.width = ((+im.getAttribute("width") || 0) * s * cap).toFixed(1) + "px"; im.style.height = ((+im.getAttribute("height") || 0) * s * cap).toFixed(1) + "px";
+    var availW = stage.clientWidth, availH = stage.clientHeight;
+    var items = shown.map(function (x) {
+      var node = x.node, imgs = shotImgs(node), it = { node: node, imgs: imgs, kind: "text" };
+      if (imgs.length) it.kind = "shot";
+      else if (node.tagName === "FIGURE" && node.classList.contains("tsplit")) it.kind = "tsplit";
+      else if (node.tagName === "FIGURE") it.kind = node.querySelector(":scope > svg") ? "svg" : "fig";
+      return it;
+    });
+    if (items.every(function (it) { return it.kind === "svg" || it.kind === "fig"; })) return;
+    var gap = shown.length > 1 ? parseFloat(getComputedStyle(stage).rowGap) || 0 : 0;
+    items.forEach(function (it) {
+      var node = it.node, cs = getComputedStyle(node);
+      node.style.flex = "none";
+      if (it.kind === "text") return;
+      node.style.height = "auto"; node.style.maxHeight = "none";
+      if (it.kind === "shot") {
+        var im0 = it.imgs[0], nat = im0.naturalWidth;
+        it.cap = nat ? Math.min(1, nat / (+im0.getAttribute("width") || nat)) : 1;
+      } else if (it.kind === "tsplit") {
+        node.style.removeProperty("--lec-ts");
+        it.ts = parseFloat(getComputedStyle(node).fontSize) || 30;
+        it.lines = [].slice.call(node.querySelectorAll(".ts-line"));
+      } else if (it.kind === "svg") {
+        node.style.width = "auto";
+        it.svg = node.querySelector(":scope > svg");
+        var vb = it.svg.viewBox && it.svg.viewBox.baseVal, padW = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+        it.vw = vb && vb.width ? vb.width : 640; it.vh = vb && vb.height ? vb.height : 180;
+        it.k = Math.min(SVG_UNIT, (availW - padW - 2) / it.vw);
+        it.svg.style.flex = "none"; it.svg.style.maxWidth = "none";
+      }
+    });
+    function apply(s) {
+      stage.style.setProperty("--lec-scale", s.toFixed(4));
+      items.forEach(function (it) {
+        if (it.kind === "shot") it.imgs.forEach(function (im) {
+          im.style.width = ((+im.getAttribute("width") || 0) * s * it.cap).toFixed(1) + "px";
+          im.style.height = ((+im.getAttribute("height") || 0) * s * it.cap).toFixed(1) + "px";
         });
+        else if (it.kind === "tsplit") it.node.style.setProperty("--lec-ts", (it.ts * s).toFixed(2) + "px");
+        else if (it.kind === "svg") {
+          it.svg.style.width = (it.vw * it.k * s).toFixed(1) + "px"; it.svg.style.height = (it.vh * it.k * s).toFixed(1) + "px";
+        }
       });
-      var h = 0, w = 0;
-      shown.forEach(function (x, i) { var r = x.node.getBoundingClientRect(); h += r.height; w = Math.max(w, r.width); });
-      h += (shown.length - 1) * (parseFloat(getComputedStyle(stage).rowGap) || 0);
-      if (h <= stage.clientHeight + 1 && w <= stage.clientWidth + 1) break;
-      s *= 0.94;
-      stage.style.setProperty("--lec-scale", s.toFixed(3));
+      /* 回傳需要的縮小比例（≥ 1 表示放得下）：總高、最寬的物件，以及物件內被擠出的寬度（程式碼長行、tsplit 單行） */
+      var h = gap * (shown.length - 1), r = 1;
+      items.forEach(function (it) {
+        var n = it.node, rc = n.getBoundingClientRect();
+        h += rc.height;
+        r = Math.min(r, availW / Math.max(rc.width, 1));
+        if (n.scrollWidth > n.clientWidth + 1) r = Math.min(r, n.clientWidth / n.scrollWidth);
+        (it.lines || []).forEach(function (ln) { if (ln.scrollWidth > ln.clientWidth + 1) r = Math.min(r, ln.clientWidth / ln.scrollWidth); });
+      });
+      return Math.min(r, availH / Math.max(h, 1));
     }
+    var s = 1;
+    for (var k = 0; k < 40; k++) {
+      var r = apply(s);
+      if (r >= 0.999 || s <= 0.08) break;
+      s = Math.max(0.08, s * Math.min(0.985, Math.max(0.5, r * 0.995)));
+    }
+    stage.setAttribute("data-fit", "stack " + s.toFixed(2));
   }
   /* 多個物件含截圖：各物件先依自然尺寸（截圖用 img 的 width／height，SVG 用 viewBox 乘 SVG_UNIT）算出寬、高與固定內距，
      再試算「一列」與「一欄」兩種排法，各求整體等比縮放比例，取比例較大者；截圖上限為圖檔原尺寸 */
@@ -423,15 +476,17 @@
   function setHash(i) {
     try { history.replaceState(null, "", location.pathname + location.search + hashFor(i)); } catch (e) { /* ignore */ }
   }
-  function pageFromHash() {
-    var m = HASH.exec(location.hash);
-    if (!m) return -1;
+  function pageFor(secId, n) {
     for (var si = 0; si < sections.length; si++) {
-      if (sections[si].id !== m[1]) continue;
+      if (sections[si].id !== secId) continue;
       var count = (si + 1 < sections.length ? firstPage[si + 1] : total) - firstPage[si];
-      return firstPage[si] + Math.max(0, Math.min(count - 1, (m[2] ? parseInt(m[2], 10) : 1) - 1));
+      return firstPage[si] + Math.max(0, Math.min(count - 1, (n || 1) - 1));
     }
     return -1;
+  }
+  function pageFromHash() {
+    var m = HASH.exec(location.hash);
+    return m ? pageFor(m[1], m[2] ? parseInt(m[2], 10) : 1) : -1;
   }
   /* 整堂進度：每節一段，寬度依該節頁數；已播的節填滿，目前這節填到目前頁 */
   function updateStrip() {
@@ -665,6 +720,7 @@
   /* 離開：從章節索引進來就回到上一頁（捲動位置原封不動）；直接開網址進來就導向索引頁上目前這節 */
   function leave() {
     if (!active) return;
+    if (EMBED) { try { window.parent.postMessage({ type: "lecture-embed", action: "exit" }, PARENT_ORIGIN); } catch (e) { /* ignore */ } return; }
     var ex = data.exit || {};
     var target = new URL(ex.href || "../../", location.href);
     var back = false;
@@ -694,6 +750,7 @@
       case "Escape":
         if (!ui.src.hidden) setSource(false, true); else leave();
         break;
+      case "l": case "L": if (typing || e.shiftKey || !EMBED) return; leave(); break;
       case "f": case "F": if (typing || e.shiftKey) return; toggleFullscreen(); break;
       case "d": case "D": if (typing || e.shiftKey) return; setDraw(!drawOn); break;
       case "c": case "C": if (typing || e.shiftKey) return; clearInk(); break;
@@ -718,6 +775,15 @@
   window.addEventListener("hashchange", function () {
     var p = pageFromHash();
     if (active && p >= 0 && p !== idx) render(p, true);
+  });
+
+  window.addEventListener("message", function (e) {
+    var m = e.data;
+    if (!EMBED || e.source !== window.parent || e.origin !== location.origin || !m || m.type !== "lecture-embed") return;
+    if (m.action === "goto" && active) {
+      var p = pageFor(String(m.sec), parseInt(m.n, 10));
+      if (p >= 0 && p !== idx) render(p, true);
+    }
   });
 
   var p0 = pageFromHash();

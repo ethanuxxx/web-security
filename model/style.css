@@ -74,3 +74,42 @@ header.site nav a .dot{width:20px;height:20px;border-radius:50%;border:1.2px sol
 .cm .n{width:90px;flex:none;font-weight:700}
 .panel input[type=checkbox]{width:auto}
 .sublinks{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px}
+.errpage h1{color:#b3261e}
+.errpage pre,.debugpage pre{background:#fff;border:1.2px solid var(--text);border-radius:var(--radius);padding:14px 16px;font-size:13px;line-height:1.55;overflow-x:auto;margin:0 0 10px}
+.btn.ghost{background:var(--surface);color:var(--text);border-color:var(--text);border:1.2px solid var(--text)}
+select{font:inherit;padding:9px 14px;border:1.2px solid var(--text);border-radius:var(--radius);background:var(--surface);color:var(--text)}
+.who.long #mail{word-break:break-all}
+.addcart{margin-top:24px;padding:22px}
+.addcart h2{margin:0 0 10px;font-size:18px}
+.addcart form{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}
+.addcart label{display:block;margin:0 0 4px}
+.addcart input{width:96px}
+.addcart select,.addcart input{box-sizing:border-box;height:45px}
+.cartbox{padding:22px}
+.cartbox h1{font-size:22px}
+table.cart th.n,table.cart td.n{text-align:right}
+table.cart td,table.cart th{padding:8px 10px}
+.neg{color:#b3261e}
+table.sum tr.total td.neg{color:#b3261e}
+button.small{padding:3px 12px;font-size:13px;font-weight:400}
+table.sum{margin:14px 0 0 auto;border-collapse:collapse;min-width:320px}
+table.sum th{text-align:left;font-weight:400;padding:4px 24px 4px 0;color:var(--muted)}
+table.sum td{text-align:right;padding:4px 0;font-variant-numeric:tabular-nums}
+table.sum tr.bulk td,table.sum tr.coupon td{color:#2c8a47}
+table.sum tr.total th,table.sum tr.total td{font-weight:700;color:var(--text);border-top:1px solid var(--border);padding-top:8px;font-size:17px}
+form.inline{display:flex;gap:10px;align-items:center;margin-top:18px}
+form.inline label{white-space:nowrap}
+form.inline input{width:180px}
+.pay{display:flex;align-items:center;justify-content:flex-end;gap:16px;margin-top:14px;border-top:1px solid var(--border);padding-top:14px}
+.pay p{margin:0}
+.gift{display:flex;align-items:center;gap:18px;padding:20px}
+.gift .ic{width:48px;height:48px;border-radius:50%;background:var(--commerce-soft);display:flex;align-items:center;justify-content:center;border:1.2px solid var(--text);flex:none}
+.gift b{display:block}.gift p{margin:2px 0 0}
+.gift form{margin-left:auto}
+.denied h1{color:#b3261e;font-size:22px}
+.denied p{margin:0}
+table.cart th,table.cart td.n,table.cart td:nth-child(2){white-space:nowrap}
+.cartbox .note:empty,.addcart .note:empty{display:none}
+.who.long button{white-space:nowrap;flex:none}
+.credit{margin-top:18px}
+.gift form{flex:none}.gift form button{white-space:nowrap}

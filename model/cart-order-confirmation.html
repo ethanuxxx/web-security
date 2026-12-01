@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>訂單確認 - 弦川票務</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="site"></header>
+<main>
+<div id="order" class="panel cartbox"></div>
+</main>
+<footer class="site"></footer>
+<script src="static/app.js"></script>
+<script src="common.js"></script>
+<script src="data.js"></script>
+<script src="shop.js"></script>
+<script>
+// GET /cart/order-confirmation?confirmed=true：把目前購物車直接變成已完成的訂單，不核對付款結果
+var u = currentUser(), box = document.getElementById("order");
+if (!u) location.replace("login.html");
+else if (new URLSearchParams(location.search).get("confirmed") !== "true") {
+  box.innerHTML = '<p class="meta" style="margin:0">沒有要確認的訂單。<a href="cart.html">回購物車</a></p>';
+} else if (!cartOf(u).items.length) {
+  box.innerHTML = '<p class="meta" style="margin:0">購物車是空的，沒有要確認的訂單。<a href="cart.html">回購物車</a></p>';
+} else {
+  var charged = store.get("charged:" + u, 0);
+  store.set("charged:" + u, 0);
+  var o = cartToOrder(u, charged, charged > 0, "confirmed");
+  box.innerHTML = '<h1>訂單已完成</h1><p class="meta" id="oid"></p>' + orderTable(o) +
+    '<table class="sum"><tr class="total"><th>訂單總額</th><td>' + money(o.total) + '</td></tr></table>' +
+    (o.giftcodes.length ? '<p class="meta" id="gc"></p>' : "") +
+    '<p class="meta" id="bal"></p><p class="meta"><a href="account.html">我的票券</a>｜<a href="index.html">繼續逛活動</a></p>';
+  document.getElementById("oid").textContent = "訂單編號 " + o.orderId;
+  if (o.giftcodes.length) document.getElementById("gc").textContent = "電子禮券兌換碼：" + o.giftcodes.join("、") + "（也已寄到站內信箱）";
+  document.getElementById("bal").textContent = "票券金餘額 " + money(creditOf(u));
+}
+</script>
+</body></html>

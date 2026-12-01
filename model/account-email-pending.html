@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>變更 email - 弦川票務</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="site"></header>
+<main>
+<form class="panel center" id="f" method="post" action="account-email-pending.html">
+<h1>變更 email</h1>
+<p class="meta" id="cur"></p>
+<p class="meta" id="pend"></p>
+<label for="e">新的 email</label><input id="e" name="email" autocomplete="off">
+<button type="submit" class="wide">寄出確認信</button>
+<p class="note" id="msg" role="status"></p>
+</form>
+</main>
+<footer class="site"></footer>
+<script src="static/app.js"></script>
+<script src="common.js"></script>
+<script src="data.js"></script>
+<script src="shop.js"></script>
+<script>
+// POST /account/email/pending：一次只存一個待確認的 email（users.pending_email），確認信附 token；
+// 開啟確認連結（?token=）後 users.email 改成待確認的位址。確認信寄到新位址；靜態版放在目前帳號的站內信箱。
+var u = currentUser(), m = document.getElementById("msg");
+function cur() {
+  document.getElementById("cur").textContent = "目前的 email：" + emailOf(u);
+  var p = store.get("pending:" + u, null);
+  document.getElementById("pend").textContent = p ? "待確認的 email：" + p.email : "";
+}
+if (!u) location.replace("login.html");
+else {
+  var tk = new URLSearchParams(location.search).get("token"), p = store.get("pending:" + u, null);
+  if (tk !== null) {
+    if (p && p.token === tk) { saveEmail(u, p.email); store.set("pending:" + u, null); m.innerHTML = 'email 已確認並更新。<a href="account.html">回帳號頁</a>'; }
+    else m.textContent = "確認連結無效或已過期";
+  }
+  cur();
+}
+document.getElementById("f").addEventListener("submit", function (ev) {
+  ev.preventDefault();
+  var v = document.getElementById("e").value.trim();
+  if (!v) { m.textContent = "email 不可為空"; return; }
+  var a = new Uint8Array(16), t = "";
+  (window.crypto || window.msCrypto).getRandomValues(a);
+  a.forEach(function (x) { t += ("0" + x.toString(16)).slice(-2); });
+  store.set("pending:" + u, {email: v, token: t});
+  sendMail(u, "確認你的新 email", "收件人：" + v + "。請開啟下面的連結，確認把帳號 email 改成這個位址。", "account-email-pending.html?token=" + t);
+  cur();
+  m.textContent = "確認信已寄到 " + v;
+});
+</script>
+</body></html>

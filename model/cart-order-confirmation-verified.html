@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>訂單確認 - 弦川票務</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="site"></header>
+<main>
+<div id="order" class="panel cartbox"></div>
+</main>
+<footer class="site"></footer>
+<script src="static/app.js"></script>
+<script src="common.js"></script>
+<script src="data.js"></script>
+<script src="shop.js"></script>
+<script>
+// GET /cart/order-confirmation/verified?orderId=：帶訂單編號，核對該筆訂單的付款狀態才顯示
+var u = currentUser(), box = document.getElementById("order");
+var o = u ? findOrder(u, new URLSearchParams(location.search).get("orderId")) : null;
+if (!u) location.replace("login.html");
+else if (!o) box.innerHTML = '<p class="meta" style="margin:0">找不到這筆訂單。<a href="cart.html">回購物車</a></p>';
+else if (!o.paid) box.innerHTML = '<p class="meta" style="margin:0">這筆訂單尚未付款。<a href="cart.html">回購物車</a></p>';
+else {
+  var n = o.items.reduce(function (s, it) { return s + it.quantity; }, 0);
+  box.innerHTML = '<h1>訂單已確認</h1><p class="meta" id="oid"></p>' + orderTable(o) +
+    '<table class="sum"><tr><th>票數</th><td>' + n + ' 張</td></tr><tr class="total"><th>票券金扣款</th><td>' + money(o.charged) +
+    '</td></tr><tr><th>票券金餘額</th><td>' + money(creditOf(u)) + '</td></tr></table>' +
+    '<p class="meta"><a href="account.html">我的票券</a>｜<a href="index.html">繼續逛活動</a></p>';
+  document.getElementById("oid").textContent = "訂單編號 " + o.orderId + "｜付款狀態：已付款";
+}
+</script>
+</body></html>

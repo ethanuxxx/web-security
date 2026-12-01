@@ -7,6 +7,10 @@
 <h1 id="h">討論區</h1>
 <p class="meta"><a id="back">回活動頁</a></p>
 <div class="past" id="list" style="margin-top:14px"></div>
+<form class="panel" id="cf" style="max-width:520px;margin-top:18px" hidden>
+<label for="ct">發表留言</label><input id="ct" name="text" autocomplete="off">
+<button type="submit" class="wide">送出留言</button>
+</form>
 </main>
 <footer class="site"></footer>
 <script src="static/app.js"></script>
@@ -27,6 +31,11 @@ else {
   document.getElementById("h").textContent = e.title + " 討論區";
   document.title = e.title + " 討論區 - 弦川票務";
   document.getElementById("back").href = "event.html?eventId=" + id;
+  var cf = document.getElementById("cf"); cf.hidden = false;
+  cf.addEventListener("submit", function (ev) {   // POST /events/comment 的模擬：不存留言，直接去確認頁
+    ev.preventDefault();
+    location.href = "events-comment-confirmation.html?eventId=" + id;
+  });
   (COMMENTS[id] || []).forEach(function (c) {
     var d = document.createElement("div"); d.className = "cm";
     d.innerHTML = '<a class="n"></a><span></span>';

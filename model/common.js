@@ -9,7 +9,7 @@ var ACCOUNTS = {
 var PEOPLE = {
   admin: {id: 1, guid: "3f9a1c7e-5b2d-4e68-9a40-c1d27b8e6f05", role: "admin", color: "#2c8a47", phone: "0900-000-001", apikey: "ak_admin_5c81e0d7", chat: 122},
   bob: {id: 3, guid: "b7e24d90-1a63-4c5f-8e12-9d0f3a6b7c41", role: "member", color: "#d1590a", phone: "0900-000-003", apikey: "ak_bob_2f6a9b14", chat: 121},
-  alice: {id: 7, guid: "e5c08a31-7d94-4b26-b3f8-60a1d2c9e754", role: "member", color: "#7b4fc4", phone: "0900-000-007", apikey: "ak_alice_9d4e71c2", chat: 123, ticket: 3},
+  alice: {id: 7, guid: "e5c08a31-7d94-4b26-b3f8-60a1d2c9e754", role: "member", color: "#7b4fc4", phone: "0900-000-007", apikey: "ak_alice_9d4e71c2", chat: 123, ticket: 3, orderId: "1007"},
   carol: {id: 9, guid: "9a1d6f42-c3e8-4075-a2b9-4e7f08d1c36b", role: "member", color: "#0a7f93", phone: "0900-000-009", apikey: "ak_carol_7b03d5e8", chat: 120},
   reader: {id: 12, guid: "4c8b2e69-f1a7-4d03-9e5c-a7b3016d28f9", role: "member", color: "#5d646d", phone: "0900-000-012", apikey: "ak_reader_1e9c4a67"}
 };
@@ -72,7 +72,17 @@ function currentUser() {
   }
   return null;
 }
+// CSRF token（第 10 章）：與 session 綁定的隨機值，存在前端資料；登入時換新，沒有就現場產生
+function newCsrf(u) {
+  var a = new Uint8Array(8), v = "";
+  (window.crypto || window.msCrypto).getRandomValues(a);
+  a.forEach(function (x) { v += ("0" + x.toString(16)).slice(-2); });
+  store.set("csrf:" + u, v);
+  return v;
+}
+function csrfOf(u) { return store.get("csrf:" + u, null) || newCsrf(u); }
 function setSession(u) {
+  newCsrf(u);
   setCookie("session", ACCOUNTS[u].session);
   setCookie("admin", roleOf(u) === "admin" ? "true" : "false");
 }
@@ -100,6 +110,10 @@ document.querySelector("header.site").innerHTML =
   '<nav><a href="index.html">活動</a>' + (me === "admin" && typeof ROUTES !== "undefined" ? '<a href="' + ROUTES.adminHref + '">後台</a>' : "") + (me
     ? '<a href="account.html" class="me"><span class="dot" style="background:' + PEOPLE[me].color + '"></span>' + me + '</a>'
     : '<a href="login.html">' + ICON.lock + '登入</a>') + '</nav>';
+function showLoggedOutNav() {   // 登出後即時把頁頂的帳號連結換成登入連結
+  var m = document.querySelector("header.site nav .me");
+  if (m) m.outerHTML = '<a href="login.html">' + ICON.lock + '登入</a>';
+}
 document.querySelector("footer.site").innerHTML =
   '<div><strong>弦川票務</strong>　潮見市最早的活動售票網站，自 2009 年創站</div>' +
   '<div class="small">tickets.example.com｜© 2009–2026 弦川票務股份有限公司，版權所有　<a href="../index.html">回教材</a></div>';

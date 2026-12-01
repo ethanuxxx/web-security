@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>購物車 - 弦川票務</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="site"></header>
+<main>
+<h1>購物車</h1>
+<div id="cart" class="panel cartbox">
+<div id="items"></div>
+<table class="sum" id="sum"></table>
+<form id="cpf" class="inline">
+<label for="code">優惠碼</label><input id="code" name="code" autocomplete="off"><button type="submit" class="ghost">套用</button>
+</form>
+<p class="note" id="cmsg" role="status"></p>
+<div class="pay" id="pay">
+<p class="meta" id="bal"></p>
+<form id="cof" method="post" action="cart.html"><button type="submit" id="co">結帳（使用票券金）</button></form>
+</div>
+<p class="note" id="pmsg" role="status"></p>
+</div>
+</main>
+<footer class="site"></footer>
+<script src="static/app.js"></script>
+<script src="common.js"></script>
+<script src="data.js"></script>
+<script src="shop.js"></script>
+<script>
+var u = currentUser();
+if (!u) location.replace("login.html");
+function render() {
+  var c = cartOf(u), p = priceLines(c), items = document.getElementById("items");
+  if (!c.items.length) {
+    items.innerHTML = '<p class="meta" style="margin:0">購物車是空的。<a href="index.html">看看活動</a>｜<a href="giftcards.html">電子禮券</a></p>';
+  } else {
+    var h = '<table class="tbl cart"><thead><tr><th>項目</th><th>票種</th><th class="n">單價</th><th class="n">數量</th><th class="n">小計</th><th></th></tr></thead><tbody>';
+    c.items.forEach(function (it) {
+      var st = unitPrice(it) * it.quantity;
+      h += "<tr><td>" + esc(itemName(it)) + "</td><td>" + esc(itemType(it)) + '</td><td class="n">' + money(unitPrice(it)) +
+        '</td><td class="n">' + qtyText(it.quantity) + '</td><td class="n' + (st < 0 ? " neg" : "") + '">' + money(st) +
+        '</td><td class="n"><form class="rm" method="post" action="cart.html"><input type="hidden" name="itemId" value="' + it.itemId +
+        '"><button type="submit" class="ghost small" data-remove="' + it.itemId + '">移除</button></form></td></tr>';
+    });
+    items.innerHTML = h + "</tbody></table>";
+  }
+  var s = '<tr><th>小計</th><td' + (p.subtotal < 0 ? ' class="neg"' : "") + ">" + money(p.subtotal) + "</td></tr>";
+  p.lines.forEach(function (l) { s += '<tr class="' + l.kind + '"><th>' + esc(l.label) + "</th><td>" + money(l.amount) + "</td></tr>"; });
+  s += '<tr class="total"><th>總額</th><td' + (p.total < 0 ? ' class="neg"' : "") + ">" + money(p.total) + "</td></tr>";
+  document.getElementById("sum").innerHTML = s;
+  document.getElementById("bal").textContent = "票券金餘額 " + money(creditOf(u));
+  document.getElementById("co").disabled = !c.items.length;
+  Array.prototype.forEach.call(document.querySelectorAll("form.rm"), function (f) {
+    f.addEventListener("submit", function (ev) {   // POST /cart/remove 的模擬
+      ev.preventDefault();
+      removeFromCart(u, f.itemId.value);
+      document.getElementById("cmsg").textContent = "已從購物車移除";
+      render();
+    });
+  });
+}
+if (u) {
+  render();
+  document.getElementById("cpf").addEventListener("submit", function (ev) {   // POST /cart/coupon 的模擬
+    ev.preventDefault();
+    var m = document.getElementById("cmsg");
+    m.textContent = "處理中…";
+    applyCoupon(u, document.getElementById("code").value, function (msg) { m.textContent = msg; render(); });
+  });
+  document.getElementById("cof").addEventListener("submit", function (ev) {   // POST /cart/checkout 的模擬
+    ev.preventDefault();
+    var p = priceLines(cartOf(u)), pm = document.getElementById("pmsg");
+    if (!cartOf(u).items.length) { pm.textContent = "購物車是空的"; return; }
+    if (p.total < 0) { pm.textContent = "訂單金額有誤，無法結帳"; return; }
+    if (p.total > creditOf(u)) { pm.textContent = "票券金不足：總額 " + money(p.total) + "，餘額 " + money(creditOf(u)); return; }
+    setCredit(u, creditOf(u) - p.total);
+    store.set("charged:" + u, p.total);              // 付款完成；確認請求再把購物車變成訂單
+    location.href = "cart-order-confirmation.html?confirmed=true";   // 302 → GET /cart/order-confirmation?confirmed=true
+  });
+}
+</script>
+</body></html>

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>員工後台 - 弦川票務</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="site"></header>
+<main>
+<div id="out"></div>
+</main>
+<footer class="site"></footer>
+<script src="static/app.js"></script>
+<script src="common.js"></script>
+<script src="data.js"></script>
+<script src="shop.js"></script>
+<script>
+// GET /crew：依帳號 email 的網域判斷員工身分
+var u = currentUser(), out = document.getElementById("out");
+if (!u) location.replace("login.html");
+else if (!isCrew(u)) {
+  out.innerHTML = '<div class="panel denied" id="deny"><h1>無法進入員工後台</h1><p></p></div>';
+  out.querySelector("p").textContent = "員工後台只開放 " + CREW_DOMAIN + " 網域的帳號使用。你的帳號 email 不屬於這個網域。";
+} else {
+  var h = '<h1>員工後台</h1><p class="meta" id="hi"></p><h2>今日場次</h2><table class="tbl" id="crewtbl"><thead><tr><th>活動</th><th>日期</th><th>場館</th></tr></thead><tbody>';
+  Object.keys(EVENTS).forEach(function (k) { var e = EVENTS[k]; h += "<tr><td>" + esc(e.title) + "</td><td>" + esc(e.date) + "</td><td>" + esc(e.venue) + "</td></tr>"; });
+  out.innerHTML = h + "</tbody></table>";
+  document.getElementById("hi").textContent = "登入身分：" + u + "（" + emailOf(u) + "）";
+}
+</script>
+</body></html>

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>變更 email - 弦川票務</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="site"></header>
+<main>
+<form class="panel center" id="f" method="post" action="account-email-direct.html">
+<h1>變更 email</h1>
+<p class="meta" id="cur"></p>
+<label for="e">新的 email</label><input id="e" name="email" autocomplete="off">
+<button type="submit" class="wide">變更</button>
+<p class="note" id="msg" role="status"></p>
+</form>
+</main>
+<footer class="site"></footer>
+<script src="static/app.js"></script>
+<script src="common.js"></script>
+<script src="data.js"></script>
+<script src="shop.js"></script>
+<script>
+// POST /account/email/direct：直接更新 email，不寄確認信、不檢查網域
+var u = currentUser();
+function cur() { document.getElementById("cur").textContent = "目前的 email：" + emailOf(u); }
+if (!u) location.replace("login.html");
+else cur();
+document.getElementById("f").addEventListener("submit", function (ev) {
+  ev.preventDefault();
+  var v = document.getElementById("e").value.trim(), m = document.getElementById("msg");
+  if (!v) { m.textContent = "email 不可為空"; return; }
+  saveEmail(u, v); cur();
+  m.innerHTML = 'email 已更新。<a href="account.html">回帳號頁</a>';
+});
+</script>
+</body></html>

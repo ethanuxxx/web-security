@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>留言已送出 - 弦川票務</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="site"></header>
+<main>
+<h1>留言已送出</h1>
+<p id="msg" role="status">謝謝你的留言，幾秒後會回到活動頁。</p>
+<p class="meta"><a id="back" href="index.html">立即回活動頁</a></p>
+</main>
+<footer class="site"></footer>
+<script src="static/app.js"></script>
+<script src="common.js"></script>
+<script src="data.js"></script>
+<script>
+// GET /events/comment/confirmation?eventId=：數秒後由前端 JavaScript 依 eventId 轉回活動頁
+// 目標只組成本站活動頁網址（eventId 必須是 EVENTS 的編號），不處理其他值
+var id = new URLSearchParams(location.search).get("eventId");
+if (has(EVENTS, id)) {
+  var target = "event.html?eventId=" + id;
+  document.getElementById("back").href = target;
+  setTimeout(function () { location.href = target; }, 3000);
+} else {
+  document.querySelector("h1").textContent = "找不到活動";
+  document.getElementById("msg").textContent = "沒有這個活動，無法回到活動頁。";
+  document.getElementById("back").textContent = "回活動列表";
+}
+</script>
+</body></html>

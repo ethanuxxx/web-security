@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>意見回饋 - 弦川票務</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="site"></header>
+<main>
+<h1>意見回饋</h1>
+<form class="panel" id="f" style="max-width:520px">
+<label for="name">姓名</label><input id="name" name="name">
+<label for="email">Email</label><input id="email" name="email">
+<label for="subject">主旨</label><input id="subject" name="subject">
+<label for="message">內容</label><textarea id="message" name="message" rows="5" style="width:100%;font:inherit;padding:9px 14px;border:1.2px solid var(--text);border-radius:var(--radius)"></textarea>
+<button type="submit" class="wide">送出</button>
+</form>
+<div class="panel" id="thanks" style="max-width:520px;margin-top:18px" hidden>
+<h2 style="margin-top:0">感謝回饋</h2>
+<p>謝謝你，<b id="tn"></b>！我們已收到你的意見。</p>
+</div>
+</main>
+<footer class="site"></footer>
+<script src="static/app.js"></script>
+<script src="common.js"></script>
+<script src="data.js"></script>
+<script>
+// GET /feedback：欄位可由同名網址參數預填；送出模擬 POST /feedback/submit
+// 結果區一律用 textContent 寫入：網站發布在共用 origin，靜態版不做真正的 DOM XSS
+var params = new URLSearchParams(location.search), f = document.getElementById("f");
+["name", "email", "subject", "message"].forEach(function (k) { var v = params.get(k); if (v !== null) f.elements[k].value = v; });
+f.addEventListener("submit", function (ev) {
+  ev.preventDefault();
+  document.getElementById("tn").textContent = f.elements.name.value;
+  document.getElementById("thanks").hidden = false;
+});
+</script>
+</body></html>

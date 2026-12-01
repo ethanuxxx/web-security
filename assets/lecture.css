@@ -60,7 +60,7 @@ html.lecture-on, html.lecture-on body { overflow: hidden; }
 .lec-stage .rr-frame pre::before { display: none; }
 .lec-stage .rr-frame pre code {
   display: block; width: auto; min-width: 0; padding: .4em .6em; background: transparent; color: inherit;
-  white-space: pre-wrap; overflow-wrap: break-word; word-break: keep-all; font-size: inherit;
+  white-space: pre-wrap; overflow-wrap: anywhere; word-break: keep-all; font-size: inherit;
 }
 .lec-stage .rr-ph { width: 1.3em; font-size: .75em; }
 

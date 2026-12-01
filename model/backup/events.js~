@@ -1,0 +1,19 @@
+// routes/events.js（備份）
+const express = require("express");
+const { Pool } = require("pg");
+const router = express.Router();
+
+const db = new Pool({
+  host: "10.0.0.5",
+  user: "db_user",
+  password: "<密碼佔位>",
+  database: "tickets"
+});
+
+async function getEvent(id) {
+  const r = await db.query("SELECT id, title, venue_id, price, date FROM events WHERE id = $1", [id]);
+  return r.rows[0];
+}
+
+router.get("/events", async (req, res) => res.render("event", { event: await getEvent(req.query.eventId) }));
+module.exports = router;

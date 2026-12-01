@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>電子禮券 - 弦川票務</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="site"></header>
+<main>
+<h1>電子禮券</h1>
+<div class="gift panel" id="gift">
+<span class="ic gic"></span>
+<div><b>弦川票務電子禮券</b><p class="meta">面額 NT$ 300，兌換後存入票券金，可用來購買任何活動的票。結帳後兌換碼寄到站內信箱。</p></div>
+<form id="gf" method="post" action="cart.html"><input type="hidden" name="kind" value="giftcard"><button type="submit">加入購物車</button></form>
+</div>
+<p class="note" id="gmsg" role="status"></p>
+<h2>兌換禮券</h2>
+<form class="panel" id="rf" style="max-width:420px">
+<label for="gcode">兌換碼</label><input id="gcode" name="code" autocomplete="off">
+<button type="submit" class="wide">兌換</button>
+<p class="note" id="rmsg" role="status"></p>
+</form>
+</main>
+<footer class="site"></footer>
+<script src="static/app.js"></script>
+<script src="common.js"></script>
+<script src="data.js"></script>
+<script src="shop.js"></script>
+<script>
+document.querySelector(".gic").innerHTML = ICON.ticket;
+var u = currentUser();
+document.getElementById("gf").addEventListener("submit", function (ev) {   // POST /cart（電子禮券）的模擬
+  ev.preventDefault();
+  if (!u) { location.href = "login.html"; return; }
+  addGiftcard(u);
+  var m = document.getElementById("gmsg"); m.innerHTML = '已加入購物車。<a href="cart.html">前往購物車</a>';
+});
+document.getElementById("rf").addEventListener("submit", function (ev) {   // POST /account/giftcard 的模擬
+  ev.preventDefault();
+  var m = document.getElementById("rmsg");
+  if (!u) { m.textContent = "請先登入"; return; }
+  m.textContent = redeemGiftcard(u, document.getElementById("gcode").value);
+});
+</script>
+</body></html>

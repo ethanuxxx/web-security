@@ -504,6 +504,22 @@ details[open] > .sm-part::before, details[open] > summary::before { transform: r
 .pager small { font-family: var(--font-mono); font-size: .72rem; color: var(--accent); }
 .question { font-size: .95rem; }
 
+/* ---------- 對照模式（節頁按 L，左正文右投影片；split.js） ---------- */
+body.sm-lec { height: 100vh; box-sizing: border-box; min-height: 0; overflow: hidden; }
+body.sm-lec .sm-tree, body.sm-lec .sm-aside { display: none; }
+body.sm-lec .sm-shell {
+  display: block; flex: 1 1 0; min-height: 0; align-self: flex-start; width: 50%; min-width: 0;
+  overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: var(--line) transparent;
+}
+body.sm-lec .sm-shell:focus { outline: none; }
+body.sm-lec .sm-doc { max-width: none; }
+.sm-lec-pane {
+  position: fixed; z-index: 20; right: 0; width: 50%;   /* top 與 height 由 split.js 對齊左邊（預覽橫幅會讓頁面下移） */
+  overflow: hidden; background: var(--surface); border-left: 1px solid var(--border);
+}
+.sm-lec-frame { position: absolute; border: 0; transform-origin: 0 0; max-width: none; background: var(--bg); }
+
 /* ---------- responsive ---------- */
 @media (max-width: 1179px) {
   .sm-shell { grid-template-columns: 20.5rem minmax(0, 1fr); grid-template-areas: "tree head" "tree aside" "tree doc"; grid-template-rows: auto auto 1fr; }
@@ -705,6 +721,7 @@ pre code { border: 0; color: inherit; }
 /* origin/site 對照表：標題與 URL 不折行 */
 .origin-table th, .origin-table td:first-child code, .origin-table td:nth-child(2) { white-space: nowrap; overflow-wrap: normal; }
 .content td code { overflow-wrap: anywhere; }
+.content td:first-child > code:only-child:not(.nw) { display: inline-block; width: max-content; max-width: 22em; overflow-wrap: normal; vertical-align: top; }
 .content td code.nw { white-space: nowrap; overflow-wrap: normal; }
 
 /* figure = diagram canvas */
@@ -947,22 +964,33 @@ kbd {
 .flow-anim.is-live .flow-thumb[data-arrive].is-on { opacity: 1; }
 
 /* HTTP messages: Request | Response frame (markup produced by tools/build.py frame_http) */
-.rr { --rrc: var(--accent); --rrt: var(--accent-soft); margin: 1.5rem 0; }
+.rr { container-type: inline-size; --rrc: var(--accent); --rrt: var(--accent-soft); --rr-bg: #fff; --rr-fg: #1f2328; --rr-ph-fg: #fff; margin: 1.5rem 0; }
 .rr.rr-alt { --rrc: var(--draft); --rrt: var(--draft-bg); }
 .rr-pt { font-weight: 700; margin-bottom: .3rem; }
 .rr-frame {
   display: grid; grid-template-columns: fit-content(64%) 1fr; align-items: stretch;
-  border: 1px solid var(--rrc); border-radius: 4px; overflow: hidden; background: #fff; color: #1f2328;
+  border: 1px solid var(--rrc); border-radius: 4px; overflow: hidden; background: var(--rr-bg); color: var(--rr-fg);
   --tok-keyword: #6b3fb5; --tok-string: #0b6b3a; --tok-number: #8a3f00; --tok-comment: #4f5b66;
   --tok-attr: #1d5fb8; --tok-func: #6b4c00; --tok-path: #00675f; --tok-error: #b3261e; --tok-placeholder: #a0156a;
 }
+/* 深色：框與兩個窗格都用深色面，文字與語法色改回深色模式的亮色（對比值見派工回報） */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rr-frame { --rr-bg: var(--surface); --rr-fg: var(--text); --rr-ph-fg: var(--on-accent);
+  --tok-keyword: #c4a5ff; --tok-string: #8fe3a0; --tok-number: #ffb870; --tok-comment: #8fa3b8;
+  --tok-attr: #7cc4ff; --tok-func: #f2d27a; --tok-path: #62e6d6; --tok-error: #ff9494; --tok-placeholder: #ff9ee0; } }
+:root[data-theme="dark"] .rr-frame { --rr-bg: var(--surface); --rr-fg: var(--text); --rr-ph-fg: var(--on-accent);
+  --tok-keyword: #c4a5ff; --tok-string: #8fe3a0; --tok-number: #ffb870; --tok-comment: #8fa3b8;
+  --tok-attr: #7cc4ff; --tok-func: #f2d27a; --tok-path: #62e6d6; --tok-error: #ff9494; --tok-placeholder: #ff9ee0; }
 .rr-solo .rr-frame { grid-template-columns: 1fr; }
-.rr-pane { min-width: 0; display: flex; }
+.rr-pane { display: flex; }
 .rr-pane + .rr-pane { border-left: 1px solid var(--rrc); }
+/* 上下排（build.py 在一行放不下並排窗格時加 rr-stack）：只作用在節頁正文欄 .sm-article；授課頁的投影片框很寬，維持並排 */
+.sm-article .rr-stack .rr-frame { grid-template-columns: 1fr; }
+.sm-article .rr-stack .rr-pane { min-height: 4.8rem; }   /* 直排標籤（Response 約 72px）不被只有一兩行的窗格截掉 */
+.sm-article .rr-stack .rr-pane + .rr-pane { border-left: 0; border-top: 1px solid var(--rrc); }
 .rr-req { background: var(--rrt); }
-.rr-res { background: #fff; }
+.rr-res { background: var(--rr-bg); }
 .rr-ph {
-  flex: none; width: 1.3rem; background: var(--rrc); color: #fff; display: flex; align-items: center; justify-content: center;
+  flex: none; width: 1.3rem; background: var(--rrc); color: var(--rr-ph-fg); display: flex; align-items: center; justify-content: center;
   writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; text-transform: uppercase;
   font: 700 .65rem var(--font-body); letter-spacing: .12em;
 }
@@ -975,10 +1003,14 @@ kbd {
 .content .rr-frame pre::before { display: none; }
 .content .rr-frame pre code {
   display: block; width: auto; min-width: 0; padding: .6rem .6rem; background: transparent; color: inherit;
-  white-space: pre-wrap; overflow-wrap: break-word; word-break: keep-all; font-size: inherit;
+  white-space: pre-wrap; overflow-wrap: anywhere; word-break: keep-all; font-size: inherit;
 }
 .rr-frame .ln { display: block; padding-left: 1.4em; text-indent: -1.4em; min-height: 1.6em; }
-.rr-frame .tok-placeholder { display: inline-block; max-width: 100%; text-indent: 0; white-space: normal; overflow-wrap: break-word; word-break: keep-all; vertical-align: top; }
+.rr-frame .tok-placeholder { display: inline-block; max-width: 100%; text-indent: 0; white-space: normal; overflow-wrap: anywhere; word-break: keep-all; vertical-align: top; }
+/* header 名與主機名：整段不斷；inline-block 加 max-width 把單段的最小需求寬度限在半個窗格內
+   （兩窗格合計不超過框），超過上限才在字中間斷（最後手段）。第一個 max-width 是不支援 cqw 時的後備。 */
+.rr-frame .tok-header, .rr-frame .tok-host { display: inline-block; width: max-content; max-width: 14rem; max-width: calc(50cqw - 4.5rem); text-indent: 0; vertical-align: top; white-space: normal; overflow-wrap: anywhere; word-break: keep-all; }
+.sm-article .rr-stack .rr-frame :is(.tok-header, .tok-host, .tok-nb) { display: inline-block; width: max-content; max-width: calc(100cqw - 4.5rem); text-indent: 0; vertical-align: top; white-space: normal; overflow-wrap: anywhere; word-break: keep-all; }
 .rr-frame .ln:empty::before { content: "\200b"; }
 
 /* card art: pictures first, short labels only */

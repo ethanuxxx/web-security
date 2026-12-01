@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>更新 email - 弦川票務</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="site"></header>
+<main>
+<h1>更新 email</h1>
+<p class="note" id="msg" role="status"></p>
+<p class="meta"><a href="account.html">回我的帳號</a></p>
+</main>
+<footer class="site"></footer>
+<script src="static/app.js"></script>
+<script src="common.js"></script>
+<script src="data.js"></script>
+<script>
+// GET /account/email?email=：沒有 token、沒有確認，已登入時開啟即更新（5.1 的 GET 版本）
+var msg = document.getElementById("msg"), u = currentUser(), em = new URLSearchParams(location.search).get("email");
+if (!u) { msg.textContent = "請先登入"; var a = document.createElement("a"); a.href = "login.html"; a.textContent = "前往登入"; msg.appendChild(document.createTextNode("　")); msg.appendChild(a); }
+else if (em === null) msg.textContent = "缺少 email 參數";
+else if (!em.trim()) msg.textContent = "email 不可為空";
+else { store.set("email:" + u, em); msg.textContent = "email 已更新為 " + emailOf(u); }
+</script>
+</body></html>

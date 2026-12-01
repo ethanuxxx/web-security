@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>訂閱電子報 - 弦川票務</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="site"></header>
+<main>
+<form class="panel center" id="f" method="post" action="newsletter.html">
+<h1>訂閱電子報</h1>
+<p class="meta">每月寄送潮見市的活動消息。訂閱就送優惠碼。</p>
+<label for="e">Email</label><input id="e" name="email" autocomplete="email">
+<button type="submit" class="wide">訂閱</button>
+<p class="note" id="msg" role="status"></p>
+</form>
+</main>
+<footer class="site"></footer>
+<script src="static/app.js"></script>
+<script src="common.js"></script>
+<script>
+var u = currentUser();
+if (!u) location.replace("login.html");
+else document.getElementById("e").value = emailOf(u);
+document.getElementById("f").addEventListener("submit", function (ev) {   // POST /newsletter 的模擬
+  ev.preventDefault();
+  var em = document.getElementById("e").value.trim(), m = document.getElementById("msg");
+  if (!em) { m.textContent = "請輸入 email"; return; }
+  sendMail(u, "電子報訂閱成功", "感謝訂閱弦川票務電子報。你的優惠碼是 NEWS30，結帳時輸入可打七折。", "cart.html");
+  m.textContent = "已訂閱，優惠碼已寄到站內信箱";
+});
+</script>
+</body></html>

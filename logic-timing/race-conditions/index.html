@@ -3,31 +3,889 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>5.2 Race Conditions｜Web 安全</title>
+<title>4.2 Race Conditions｜Web 安全</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23070c12'/%3E%3Crect x='1.5' y='1.5' width='13' height='13' rx='2.5' fill='none' stroke='%2336e0cc' stroke-width='1.4'/%3E%3Cpath d='M5 8 L11 5 M5 8 L11 11' stroke='%2336e0cc' stroke-width='1.2' fill='none'/%3E%3Ccircle cx='5' cy='8' r='1.6' fill='%2336e0cc'/%3E%3Ccircle cx='11' cy='5' r='1.6' fill='%2336e0cc'/%3E%3Ccircle cx='11' cy='11' r='1.6' fill='%2336e0cc'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="../../assets/style.css?v=4e820eadd9">
-<link rel="stylesheet" href="../../assets/theme/theme.css?v=4e820eadd9">
+<link rel="stylesheet" href="../../assets/style.css?v=f11973e2dd">
+<link rel="stylesheet" href="../../assets/theme/theme.css?v=f11973e2dd">
 </head>
 <body class="page-section sm-body">
 <a class="skip" href="#main">跳到正文</a>
-<header class="sm-top"><a class="sm-brand" href="../../index.html"><svg class="sm-logo" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="1" y="1" width="14" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 8 L11 5 M5 8 L11 11" stroke="currentColor" stroke-width="1.3" fill="none"/><circle cx="5" cy="8" r="1.7" fill="currentColor"/><circle cx="11" cy="5" r="1.7" fill="currentColor"/><circle cx="11" cy="11" r="1.7" fill="currentColor"/></svg><span class="sm-brand-t">web-security</span></a><nav class="sm-path" aria-label="目前位置"><ol><li class="sm-p-root"><a href="../../index.html">web-security</a></li><li class="sm-p-ch split"><span>5<span class="sm-p-title">&nbsp;業務邏輯與競態條件</span></span></li><li class=""><span aria-current="page">5.2</span></li></ol></nav><a class="sm-toplink" href="../../index.html#map">map</a><a class="sm-toplink" href="../../chapters/index.html">chapters</a><a class="sm-toplink" href="../../model/index.html">site model</a></header>
+<header class="sm-top"><a class="sm-brand" href="../../index.html"><svg class="sm-logo" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="1" y="1" width="14" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 8 L11 5 M5 8 L11 11" stroke="currentColor" stroke-width="1.3" fill="none"/><circle cx="5" cy="8" r="1.7" fill="currentColor"/><circle cx="11" cy="5" r="1.7" fill="currentColor"/><circle cx="11" cy="11" r="1.7" fill="currentColor"/></svg><span class="sm-brand-t">web-security</span></a><nav class="sm-path" aria-label="目前位置"><ol><li class="sm-p-root"><a href="../../index.html">web-security</a></li><li class="sm-p-ch split"><span>4<span class="sm-p-title">&nbsp;業務邏輯與競態條件</span></span></li><li class=""><span aria-current="page">4.2</span></li></ol></nav><a class="sm-toplink" href="../../index.html#map">map</a><a class="sm-toplink" href="../../chapters/index.html">chapters</a><a class="sm-toplink" href="../../model/index.html">site model</a></header>
 <div class="sm-shell">
-<nav class="sm-tree" aria-label="教材瀏覽器"><details class="sm-tree-wrap" open><summary class="sm-tree-sum">EXPLORER／教材目錄</summary><p class="sm-tree-h" aria-hidden="true">EXPLORER</p><details class="sm-partd" open><summary class="sm-part">第一部分：網站與瀏覽器的互動</summary><details class="sm-folder"><summary><span class="sm-chlink" title="第 1 章 Web 基礎"><span class="num">1</span><span class="sm-fname">Web 基礎</span></span></summary><div class="sm-files"><a class="sm-file" href="../../web-http/web-basics/index.html" title="1.1 Browsers and Web Pages"><span class="num">1.1</span><span class="sm-fname">Browsers and Web Pages</span><span class="sm-st sm-st-outline" title="架構" aria-hidden="true"></span><span class="sm-sr">（架構）</span></a><a class="sm-file" href="../../web-http/web-server/index.html" title="1.2 Web Servers and Applications"><span class="num">1.2</span><span class="sm-fname">Web Servers and Applications</span><span class="sm-st sm-st-outline" title="架構" aria-hidden="true"></span><span class="sm-sr">（架構）</span></a><a class="sm-file" href="../../web-http/http-session/index.html" title="1.3 HTTP, Cookies, and Burp Suite"><span class="num">1.3</span><span class="sm-fname">HTTP, Cookies, and Burp Suite</span><span class="sm-st sm-st-outline" title="架構" aria-hidden="true"></span><span class="sm-sr">（架構）</span></a><a class="sm-file" href="../../web-http/information-disclosure/index.html" title="1.4 Information Disclosure"><span class="num">1.4</span><span class="sm-fname">Information Disclosure</span><span class="sm-st sm-st-outline" title="架構" aria-hidden="true"></span><span class="sm-sr">（架構）</span></a></div></details><details class="sm-folder"><summary><span class="sm-chlink" title="第 2 章 使用者輸入"><span class="num">2</span><span class="sm-fname">使用者輸入</span></span></summary><div class="sm-files"><a class="sm-file is-planned" href="../../server-input/path-traversal/index.html" title="2.1 Path Traversal"><span class="num">2.1</span><span class="sm-fname">Path Traversal</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a><a class="sm-file is-planned" href="../../server-input/file-upload/index.html" title="2.2 File Upload Vulnerabilities"><span class="num">2.2</span><span class="sm-fname">File Upload Vulnerabilities</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a><a class="sm-file is-planned" href="../../server-input/sql-injection/index.html" title="2.3 SQL Injection"><span class="num">2.3</span><span class="sm-fname">SQL Injection</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a><a class="sm-file is-planned" href="../../server-input/nosql-injection/index.html" title="2.4 NoSQL Injection"><span class="num">2.4</span><span class="sm-fname">NoSQL Injection</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a><a class="sm-file is-planned" href="../../server-input/command-injection/index.html" title="2.5 OS Command Injection"><span class="num">2.5</span><span class="sm-fname">OS Command Injection</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a><a class="sm-file is-planned" href="../../server-input/xss-basics/index.html" title="2.6 Cross-Site Scripting"><span class="num">2.6</span><span class="sm-fname">Cross-Site Scripting</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a><a class="sm-file is-planned" href="../../server-input/dom-based/index.html" title="2.7 DOM-Based Vulnerabilities"><span class="num">2.7</span><span class="sm-fname">DOM-Based Vulnerabilities</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a></div></details><details class="sm-folder"><summary><span class="sm-chlink" title="第 3 章 登入與權限"><span class="num">3</span><span class="sm-fname">登入與權限</span></span></summary><div class="sm-files"><a class="sm-file" href="../../identity/authentication/index.html" title="3.1 Authentication"><span class="num">3.1</span><span class="sm-fname">Authentication</span><span class="sm-st sm-st-ready" title="已完成" aria-hidden="true"></span><span class="sm-sr">（已完成）</span></a><a class="sm-file" href="../../identity/access-control/index.html" title="3.2 Access Control"><span class="num">3.2</span><span class="sm-fname">Access Control</span><span class="sm-st sm-st-ready" title="已完成" aria-hidden="true"></span><span class="sm-sr">（已完成）</span></a></div></details><details class="sm-folder"><summary><span class="sm-chlink" title="第 4 章 跨站攻擊"><span class="num">4</span><span class="sm-fname">跨站攻擊</span></span></summary><div class="sm-files"><a class="sm-file is-planned" href="../../cross-site/csrf/index.html" title="4.1 Cross-Site Request Forgery (CSRF)"><span class="num">4.1</span><span class="sm-fname">Cross-Site Request Forgery (CSRF)</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a><a class="sm-file is-planned" href="../../cross-site/cors/index.html" title="4.2 Cross-Origin Resource Sharing (CORS)"><span class="num">4.2</span><span class="sm-fname">Cross-Origin Resource Sharing (CORS)</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a><a class="sm-file is-planned" href="../../cross-site/clickjacking/index.html" title="4.3 Clickjacking"><span class="num">4.3</span><span class="sm-fname">Clickjacking</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a></div></details><details class="sm-folder" open><summary><span class="sm-chlink" title="第 5 章 業務邏輯與競態條件"><span class="num">5</span><span class="sm-fname">業務邏輯與競態條件</span></span></summary><div class="sm-files"><a class="sm-file is-planned" href="../../logic-timing/business-logic/index.html" title="5.1 Business Logic Vulnerabilities"><span class="num">5.1</span><span class="sm-fname">Business Logic Vulnerabilities</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a><a class="sm-file is-planned" href="../../logic-timing/race-conditions/index.html" aria-current="page" title="5.2 Race Conditions"><span class="num">5.2</span><span class="sm-fname">Race Conditions</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a></div></details></details><details class="sm-partd" open><summary class="sm-part">第二部分：網站與其他元件的互動</summary><details class="sm-folder"><summary><span class="sm-chlink" title="第 6 章 伺服器端元件"><span class="num">6</span><span class="sm-fname">伺服器端元件</span></span></summary><div class="sm-files"><a class="sm-file is-planned" href="../../server-actions/ssrf/index.html" title="6.1 Server-Side Request Forgery"><span class="num">6.1</span><span class="sm-fname">Server-Side Request Forgery</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a><a class="sm-file is-planned" href="../../server-actions/xxe/index.html" title="6.2 XML External Entity Injection"><span class="num">6.2</span><span class="sm-fname">XML External Entity Injection</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a><a class="sm-file is-planned" href="../../server-actions/ssti/index.html" title="6.3 Server-Side Template Injection"><span class="num">6.3</span><span class="sm-fname">Server-Side Template Injection</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a><a class="sm-file is-planned" href="../../server-actions/deserialization/index.html" title="6.4 Insecure Deserialization"><span class="num">6.4</span><span class="sm-fname">Insecure Deserialization</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a><a class="sm-file is-planned" href="../../server-actions/prototype-pollution/index.html" title="6.5 Prototype Pollution"><span class="num">6.5</span><span class="sm-fname">Prototype Pollution</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a></div></details><details class="sm-folder"><summary><span class="sm-chlink" title="第 7 章 API、GraphQL 與 WebSocket"><span class="num">7</span><span class="sm-fname">API、GraphQL 與 WebSocket</span></span></summary><div class="sm-files"><a class="sm-file is-planned" href="../../apis/api-testing/index.html" title="7.1 API Attack Surface"><span class="num">7.1</span><span class="sm-fname">API Attack Surface</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a><a class="sm-file is-planned" href="../../apis/graphql/index.html" title="7.2 GraphQL API Vulnerabilities"><span class="num">7.2</span><span class="sm-fname">GraphQL API Vulnerabilities</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a><a class="sm-file is-planned" href="../../apis/websockets/index.html" title="7.3 WebSockets"><span class="num">7.3</span><span class="sm-fname">WebSockets</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a></div></details><details class="sm-folder"><summary><span class="sm-chlink" title="第 8 章 Token 與第三方登入"><span class="num">8</span><span class="sm-fname">Token 與第三方登入</span></span></summary><div class="sm-files"><a class="sm-file is-planned" href="../../delegated-identity/jwt/index.html" title="8.1 JSON Web Tokens"><span class="num">8.1</span><span class="sm-fname">JSON Web Tokens</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a><a class="sm-file is-planned" href="../../delegated-identity/oauth/index.html" title="8.2 OAuth and Third-Party Login"><span class="num">8.2</span><span class="sm-fname">OAuth and Third-Party Login</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a></div></details><details class="sm-folder"><summary><span class="sm-chlink" title="第 9 章 Proxy 與快取"><span class="num">9</span><span class="sm-fname">Proxy 與快取</span></span></summary><div class="sm-files"><a class="sm-file is-planned" href="../../proxy-cache/host-header/index.html" title="9.1 HTTP Host Header Attacks"><span class="num">9.1</span><span class="sm-fname">HTTP Host Header Attacks</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a><a class="sm-file is-planned" href="../../proxy-cache/web-cache-poisoning/index.html" title="9.2 Web Cache Poisoning"><span class="num">9.2</span><span class="sm-fname">Web Cache Poisoning</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a><a class="sm-file is-planned" href="../../proxy-cache/web-cache-deception/index.html" title="9.3 Web Cache Deception"><span class="num">9.3</span><span class="sm-fname">Web Cache Deception</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a><a class="sm-file is-planned" href="../../proxy-cache/request-smuggling/index.html" title="9.4 HTTP Request Smuggling"><span class="num">9.4</span><span class="sm-fname">HTTP Request Smuggling</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a></div></details><details class="sm-folder"><summary><span class="sm-chlink" title="第 10 章 Web LLM"><span class="num">10</span><span class="sm-fname">Web LLM</span></span></summary><div class="sm-files"><a class="sm-file is-planned" href="../../llm/llm-attacks/index.html" title="10.1 Web LLM Attacks"><span class="num">10.1</span><span class="sm-fname">Web LLM Attacks</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a></div></details></details></details></nav>
+<nav class="sm-tree" aria-label="教材瀏覽器"><details class="sm-tree-wrap" open><summary class="sm-tree-sum">EXPLORER／教材目錄</summary><p class="sm-tree-h" aria-hidden="true">EXPLORER</p><details class="sm-partd" open><summary class="sm-part">基礎篇</summary><details class="sm-folder"><summary><span class="sm-chlink" title="第 1 章 Web 基礎"><span class="num">1</span><span class="sm-fname">Web 基礎</span></span></summary><div class="sm-files"><a class="sm-file" href="../../web-http/web-basics/index.html" title="1.1 Browsers and Web Pages"><span class="num">1.1</span><span class="sm-fname">Browsers and Web Pages</span><span class="sm-st sm-st-outline" title="架構" aria-hidden="true"></span><span class="sm-sr">（架構）</span></a><a class="sm-file" href="../../web-http/web-server/index.html" title="1.2 Web Servers and Applications"><span class="num">1.2</span><span class="sm-fname">Web Servers and Applications</span><span class="sm-st sm-st-outline" title="架構" aria-hidden="true"></span><span class="sm-sr">（架構）</span></a><a class="sm-file" href="../../web-http/http-session/index.html" title="1.3 HTTP, Cookies, and Burp Suite"><span class="num">1.3</span><span class="sm-fname">HTTP, Cookies, and Burp Suite</span><span class="sm-st sm-st-outline" title="架構" aria-hidden="true"></span><span class="sm-sr">（架構）</span></a><a class="sm-file" href="../../web-http/information-disclosure/index.html" title="1.4 Information Disclosure"><span class="num">1.4</span><span class="sm-fname">Information Disclosure</span><span class="sm-st sm-st-outline" title="架構" aria-hidden="true"></span><span class="sm-sr">（架構）</span></a></div></details><details class="sm-folder"><summary><span class="sm-chlink" title="第 2 章 使用者輸入"><span class="num">2</span><span class="sm-fname">使用者輸入</span></span></summary><div class="sm-files"><a class="sm-file is-planned" href="../../server-input/path-traversal/index.html" title="2.1 Path Traversal"><span class="num">2.1</span><span class="sm-fname">Path Traversal</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a><a class="sm-file is-planned" href="../../server-input/file-upload/index.html" title="2.2 File Upload Vulnerabilities"><span class="num">2.2</span><span class="sm-fname">File Upload Vulnerabilities</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a><a class="sm-file is-planned" href="../../server-input/sql-injection/index.html" title="2.3 SQL Injection"><span class="num">2.3</span><span class="sm-fname">SQL Injection</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a><a class="sm-file is-planned" href="../../server-input/nosql-injection/index.html" title="2.4 NoSQL Injection"><span class="num">2.4</span><span class="sm-fname">NoSQL Injection</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a><a class="sm-file is-planned" href="../../server-input/command-injection/index.html" title="2.5 OS Command Injection"><span class="num">2.5</span><span class="sm-fname">OS Command Injection</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a><a class="sm-file is-planned" href="../../server-input/xss-basics/index.html" title="2.6 Cross-Site Scripting"><span class="num">2.6</span><span class="sm-fname">Cross-Site Scripting</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a><a class="sm-file is-planned" href="../../server-input/dom-based/index.html" title="2.7 DOM-Based Vulnerabilities"><span class="num">2.7</span><span class="sm-fname">DOM-Based Vulnerabilities</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a></div></details><details class="sm-folder"><summary><span class="sm-chlink" title="第 3 章 登入與權限"><span class="num">3</span><span class="sm-fname">登入與權限</span></span></summary><div class="sm-files"><a class="sm-file" href="../../identity/authentication/index.html" title="3.1 Authentication"><span class="num">3.1</span><span class="sm-fname">Authentication</span><span class="sm-st sm-st-ready" title="已完成" aria-hidden="true"></span><span class="sm-sr">（已完成）</span></a><a class="sm-file" href="../../identity/access-control/index.html" title="3.2 Access Control"><span class="num">3.2</span><span class="sm-fname">Access Control</span><span class="sm-st sm-st-ready" title="已完成" aria-hidden="true"></span><span class="sm-sr">（已完成）</span></a></div></details><details class="sm-folder" open><summary><span class="sm-chlink" title="第 4 章 業務邏輯與競態條件"><span class="num">4</span><span class="sm-fname">業務邏輯與競態條件</span></span></summary><div class="sm-files"><a class="sm-file" href="../../logic-timing/business-logic/index.html" title="4.1 Business Logic Vulnerabilities"><span class="num">4.1</span><span class="sm-fname">Business Logic Vulnerabilities</span><span class="sm-st sm-st-ready" title="已完成" aria-hidden="true"></span><span class="sm-sr">（已完成）</span></a><a class="sm-file" href="../../logic-timing/race-conditions/index.html" aria-current="page" title="4.2 Race Conditions"><span class="num">4.2</span><span class="sm-fname">Race Conditions</span><span class="sm-st sm-st-ready" title="已完成" aria-hidden="true"></span><span class="sm-sr">（已完成）</span></a></div></details></details><details class="sm-partd" open><summary class="sm-part">進階篇</summary><details class="sm-folder"><summary><span class="sm-chlink" title="第 5 章 API 與 GraphQL"><span class="num">5</span><span class="sm-fname">API 與 GraphQL</span></span></summary><div class="sm-files"><a class="sm-file is-planned" href="../../apis/api-testing/index.html" title="5.1 API Attack Surface"><span class="num">5.1</span><span class="sm-fname">API Attack Surface</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a><a class="sm-file is-planned" href="../../apis/graphql/index.html" title="5.2 GraphQL API Vulnerabilities"><span class="num">5.2</span><span class="sm-fname">GraphQL API Vulnerabilities</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a></div></details><details class="sm-folder"><summary><span class="sm-chlink" title="第 6 章 伺服器端元件"><span class="num">6</span><span class="sm-fname">伺服器端元件</span></span></summary><div class="sm-files"><a class="sm-file is-planned" href="../../server-actions/ssrf/index.html" title="6.1 Server-Side Request Forgery"><span class="num">6.1</span><span class="sm-fname">Server-Side Request Forgery</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a><a class="sm-file is-planned" href="../../server-actions/xxe/index.html" title="6.2 XML External Entity Injection"><span class="num">6.2</span><span class="sm-fname">XML External Entity Injection</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a><a class="sm-file is-planned" href="../../server-actions/ssti/index.html" title="6.3 Server-Side Template Injection"><span class="num">6.3</span><span class="sm-fname">Server-Side Template Injection</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a><a class="sm-file is-planned" href="../../server-actions/deserialization/index.html" title="6.4 Insecure Deserialization"><span class="num">6.4</span><span class="sm-fname">Insecure Deserialization</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a><a class="sm-file is-planned" href="../../server-actions/prototype-pollution/index.html" title="6.5 Prototype Pollution"><span class="num">6.5</span><span class="sm-fname">Prototype Pollution</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a></div></details><details class="sm-folder"><summary><span class="sm-chlink" title="第 7 章 Token 與第三方登入"><span class="num">7</span><span class="sm-fname">Token 與第三方登入</span></span></summary><div class="sm-files"><a class="sm-file is-planned" href="../../delegated-identity/jwt/index.html" title="7.1 JSON Web Tokens"><span class="num">7.1</span><span class="sm-fname">JSON Web Tokens</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a><a class="sm-file is-planned" href="../../delegated-identity/oauth/index.html" title="7.2 OAuth and Third-Party Login"><span class="num">7.2</span><span class="sm-fname">OAuth and Third-Party Login</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a></div></details><details class="sm-folder"><summary><span class="sm-chlink" title="第 8 章 Web LLM"><span class="num">8</span><span class="sm-fname">Web LLM</span></span></summary><div class="sm-files"><a class="sm-file is-planned" href="../../llm/llm-attacks/index.html" title="8.1 Web LLM Attacks"><span class="num">8.1</span><span class="sm-fname">Web LLM Attacks</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a></div></details><details class="sm-folder"><summary><span class="sm-chlink" title="第 9 章 Proxy 與快取"><span class="num">9</span><span class="sm-fname">Proxy 與快取</span></span></summary><div class="sm-files"><a class="sm-file is-planned" href="../../proxy-cache/host-header/index.html" title="9.1 HTTP Host Header Attacks"><span class="num">9.1</span><span class="sm-fname">HTTP Host Header Attacks</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a><a class="sm-file is-planned" href="../../proxy-cache/web-cache-poisoning/index.html" title="9.2 Web Cache Poisoning"><span class="num">9.2</span><span class="sm-fname">Web Cache Poisoning</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a><a class="sm-file is-planned" href="../../proxy-cache/web-cache-deception/index.html" title="9.3 Web Cache Deception"><span class="num">9.3</span><span class="sm-fname">Web Cache Deception</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a><a class="sm-file is-planned" href="../../proxy-cache/request-smuggling/index.html" title="9.4 HTTP Request Smuggling"><span class="num">9.4</span><span class="sm-fname">HTTP Request Smuggling</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a></div></details><details class="sm-folder"><summary><span class="sm-chlink" title="第 10 章 跨站攻擊"><span class="num">10</span><span class="sm-fname">跨站攻擊</span></span></summary><div class="sm-files"><a class="sm-file" href="../../cross-site/csrf/index.html" title="10.1 Cross-Site Request Forgery (CSRF)"><span class="num">10.1</span><span class="sm-fname">Cross-Site Request Forgery (CSRF)</span><span class="sm-st sm-st-outline" title="架構" aria-hidden="true"></span><span class="sm-sr">（架構）</span></a><a class="sm-file" href="../../cross-site/cors/index.html" title="10.2 Cross-Origin Resource Sharing (CORS)"><span class="num">10.2</span><span class="sm-fname">Cross-Origin Resource Sharing (CORS)</span><span class="sm-st sm-st-outline" title="架構" aria-hidden="true"></span><span class="sm-sr">（架構）</span></a><a class="sm-file" href="../../cross-site/clickjacking/index.html" title="10.3 Clickjacking"><span class="num">10.3</span><span class="sm-fname">Clickjacking</span><span class="sm-st sm-st-outline" title="架構" aria-hidden="true"></span><span class="sm-sr">（架構）</span></a><a class="sm-file is-planned" href="../../cross-site/websockets/index.html" title="10.4 WebSockets"><span class="num">10.4</span><span class="sm-fname">WebSockets</span><span class="sm-st sm-st-planned" title="規劃中" aria-hidden="true"></span><span class="sm-sr">（規劃中）</span></a></div></details></details></details></nav>
 <header class="sm-head">
   <p class="sm-eyebrow">logic-timing/race-conditions</p>
-  <h1><span class="num">5.2</span> Race Conditions</h1>
+  <h1><span class="num">4.2</span> Race Conditions</h1>
   <p class="question sm-q"><span aria-hidden="true">❯</span> 兩筆 request 同時通過檢查會怎樣？</p>
 </header>
-<aside class="sm-aside" aria-label="本節輔助"><section class="sm-locator" aria-label="系統地圖定位"><p class="sm-ph">系統地圖</p><a class="sm-mini-link" href="../../index.html#map-logic-timing" aria-label="在首頁的系統地圖上看第 5 章的位置"><svg class="sm-map sm-map-mini" viewBox="206 150 794 450" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid meet" style="aspect-ratio:794/450"><line class="sm-edge" data-edge="0" x1="200" y1="330" x2="290" y2="330"/><line class="sm-edge sm-dash" data-edge="1" x1="440" y1="330" x2="530" y2="330"/><line class="sm-edge sm-threat-edge" data-edge="2" x1="110" y1="112" x2="110" y2="255"/><line class="sm-edge sm-dash" data-edge="3" x1="625" y1="100" x2="625" y2="150"/><line class="sm-edge" data-edge="4" x1="720" y1="325" x2="765" y2="325"/><line class="sm-edge" data-edge="5" x1="765" y1="325" x2="765" y2="48"/><line class="sm-edge sm-dash" data-edge="6" x1="765" y1="325" x2="765" y2="538"/><line class="sm-edge" data-edge="7" x1="765" y1="48" x2="810" y2="48"/><line class="sm-edge" data-edge="8" x1="765" y1="118" x2="810" y2="118"/><line class="sm-edge" data-edge="9" x1="765" y1="188" x2="810" y2="188"/><line class="sm-edge sm-dash" data-edge="10" x1="765" y1="328" x2="810" y2="328"/><line class="sm-edge sm-dash" data-edge="11" x1="765" y1="398" x2="810" y2="398"/><line class="sm-edge sm-dash" data-edge="12" x1="765" y1="468" x2="810" y2="468"/><line class="sm-edge sm-dash" data-edge="13" x1="765" y1="538" x2="810" y2="538"/><line class="sm-edge sm-dash" data-edge="14" x1="765" y1="258" x2="810" y2="258"/><line class="sm-edge sm-dash" data-edge="15" x1="810" y1="272" x2="704" y2="272"/><g class="sm-n sm-threat off" data-ch="cross-site"><rect class="sm-box" x="20" y="20" width="180" height="92" rx="8"/><text class="sm-mini-t" x="110.0" y="68.0" text-anchor="middle" dominant-baseline="central" font-size="56">4</text></g><g class="sm-n sm-frame off" data-ch="web-http"><rect class="sm-box" x="20" y="255" width="180" height="150" rx="10"/><text class="sm-mini-t" x="50" y="285" text-anchor="middle" dominant-baseline="central" font-size="48">1</text></g><g class="sm-n sm-node off" data-ch="server-input"><rect class="sm-box" x="30" y="322" width="160" height="64" rx="8"/><text class="sm-mini-t" x="110.0" y="356.0" text-anchor="middle" dominant-baseline="central" font-size="51">2</text></g><g class="sm-n sm-node sm-p2 off" data-ch="proxy-cache"><rect class="sm-box" x="290" y="240" width="150" height="180" rx="8"/><text class="sm-mini-t" x="365.0" y="332.0" text-anchor="middle" dominant-baseline="central" font-size="56">9</text></g><g class="sm-n sm-frame off" data-ch="web-http"><rect class="sm-box" x="530" y="150" width="190" height="410" rx="10"/><text class="sm-mini-t" x="560" y="180" text-anchor="middle" dominant-baseline="central" font-size="48">1</text></g><g class="sm-n sm-node off" data-ch="identity"><rect class="sm-box" x="546" y="194" width="158" height="56" rx="8"/><text class="sm-mini-t" x="625.0" y="224.0" text-anchor="middle" dominant-baseline="central" font-size="45">3</text></g><g class="sm-n sm-node sm-p2 off" data-ch="apis"><rect class="sm-box" x="546" y="262" width="158" height="52" rx="8"/><text class="sm-mini-t" x="625.0" y="290.0" text-anchor="middle" dominant-baseline="central" font-size="42">7</text></g><g class="sm-n sm-node sm-p2 off" data-ch="llm"><rect class="sm-box" x="810" y="230" width="170" height="56" rx="8"/><text class="sm-mini-t" x="895.0" y="260.0" text-anchor="middle" dominant-baseline="central" font-size="45">10</text></g><g class="sm-n sm-node on" data-ch="logic-timing"><rect class="sm-box" x="546" y="320" width="158" height="52" rx="8"/><text class="sm-mini-t" x="625.0" y="348.0" text-anchor="middle" dominant-baseline="central" font-size="42">5</text></g><g class="sm-n sm-node on" data-ch="logic-timing"><rect class="sm-box" x="546" y="378" width="158" height="52" rx="8"/><text class="sm-mini-t" x="625.0" y="406.0" text-anchor="middle" dominant-baseline="central" font-size="42">5</text></g><g class="sm-n sm-node sm-p2 off" data-ch="server-actions"><rect class="sm-box" x="546" y="436" width="158" height="52" rx="8"/><text class="sm-mini-t" x="625.0" y="464.0" text-anchor="middle" dominant-baseline="central" font-size="42">6</text></g><g class="sm-n sm-node off" data-ch="web-http"><rect class="sm-box" x="546" y="494" width="158" height="52" rx="8"/><text class="sm-mini-t" x="625.0" y="522.0" text-anchor="middle" dominant-baseline="central" font-size="42">1</text></g><g class="sm-n sm-node sm-p2 off" data-ch="delegated-identity"><rect class="sm-box" x="530" y="20" width="190" height="80" rx="8"/><text class="sm-mini-t" x="625.0" y="62.0" text-anchor="middle" dominant-baseline="central" font-size="56">8</text></g><g class="sm-n sm-node off" data-ch="server-input"><rect class="sm-box" x="810" y="20" width="170" height="56" rx="8"/><text class="sm-mini-t" x="895.0" y="50.0" text-anchor="middle" dominant-baseline="central" font-size="45">2</text></g><g class="sm-n sm-node off" data-ch="server-input"><rect class="sm-box" x="810" y="90" width="170" height="56" rx="8"/><text class="sm-mini-t" x="895.0" y="120.0" text-anchor="middle" dominant-baseline="central" font-size="45">2</text></g><g class="sm-n sm-node off" data-ch="server-input"><rect class="sm-box" x="810" y="160" width="170" height="56" rx="8"/><text class="sm-mini-t" x="895.0" y="190.0" text-anchor="middle" dominant-baseline="central" font-size="45">2</text></g><g class="sm-n sm-node sm-p2 off" data-ch="server-actions"><rect class="sm-box" x="810" y="300" width="170" height="56" rx="8"/><text class="sm-mini-t" x="895.0" y="330.0" text-anchor="middle" dominant-baseline="central" font-size="45">6</text></g><g class="sm-n sm-node sm-p2 off" data-ch="server-actions"><rect class="sm-box" x="810" y="370" width="170" height="56" rx="8"/><text class="sm-mini-t" x="895.0" y="400.0" text-anchor="middle" dominant-baseline="central" font-size="45">6</text></g><g class="sm-n sm-node sm-p2 off" data-ch="server-actions"><rect class="sm-box" x="810" y="440" width="170" height="56" rx="8"/><text class="sm-mini-t" x="895.0" y="470.0" text-anchor="middle" dominant-baseline="central" font-size="45">6</text></g><g class="sm-n sm-node sm-p2 off" data-ch="server-actions"><rect class="sm-box" x="810" y="506" width="170" height="66" rx="8"/><text class="sm-mini-t" x="895.0" y="541.0" text-anchor="middle" dominant-baseline="central" font-size="53">6</text></g><g class="sm-n sm-pill off" data-ch="web-http"><rect class="sm-pill-box" x="213" y="306" width="64" height="48" rx="24"/><text class="sm-mini-t" x="245" y="332" text-anchor="middle" dominant-baseline="central" font-size="38">1</text></g><g class="sm-n sm-pill off" data-ch="web-http"><rect class="sm-pill-box" x="453" y="306" width="64" height="48" rx="24"/><text class="sm-mini-t" x="485" y="332" text-anchor="middle" dominant-baseline="central" font-size="38">1</text></g><g class="sm-n sm-pill off" data-ch="cross-site"><rect class="sm-pill-box" x="78" y="153" width="64" height="48" rx="24"/><text class="sm-mini-t" x="110" y="179" text-anchor="middle" dominant-baseline="central" font-size="38">4</text></g><g class="sm-n sm-pill off" data-ch="delegated-identity"><rect class="sm-pill-box" x="593" y="101" width="64" height="48" rx="24"/><text class="sm-mini-t" x="625" y="127" text-anchor="middle" dominant-baseline="central" font-size="38">8</text></g></svg></a><p class="sm-cap">位置：第 5 章　業務邏輯與競態條件</p><ul class="sm-chips sm-comps" aria-label="本章元件"><li>Business logic</li><li>Race conditions</li></ul><p class="sm-mini-hint">點地圖：到首頁地圖看這一章</p></section></aside>
+<aside class="sm-aside" aria-label="本節輔助"><nav class="sm-outline" aria-label="本節內容"><p class="sm-ph">本節內容</p><ol><li><a href="#what-is-race" title="4.2.1 什麼是競態條件"><span class="num">4.2.1</span>什麼是競態條件</a></li><li><a href="#limit-overrun" title="4.2.2 超出限制的競態"><span class="num">4.2.2</span>超出限制的競態</a></li><li><a href="#parallel-requests" title="4.2.3 平行送出請求"><span class="num">4.2.3</span>平行送出請求</a></li><li><a href="#hidden-multi-step" title="4.2.4 單一請求內的多步驟"><span class="num">4.2.4</span>單一請求內的多步驟</a></li><li><a href="#methodology" title="4.2.5 偵測競態條件的三階段"><span class="num">4.2.5</span>偵測競態條件的三階段</a></li><li><a href="#multi-endpoint" title="4.2.6 跨端點的競態"><span class="num">4.2.6</span>跨端點的競態</a></li><li><a href="#align-windows" title="4.2.7 對齊 race window"><span class="num">4.2.7</span>對齊 race window</a></li><li><a href="#single-endpoint" title="4.2.8 同一個端點的競態"><span class="num">4.2.8</span>同一個端點的競態</a></li><li><a href="#partial-construction" title="4.2.9 建立到一半的資料"><span class="num">4.2.9</span>建立到一半的資料</a></li><li><a href="#time-sensitive" title="4.2.10 時間戳造成的漏洞"><span class="num">4.2.10</span>時間戳造成的漏洞</a></li></ol></nav><section class="sm-locator" aria-label="系統地圖定位"><p class="sm-ph">系統地圖</p><a class="sm-mini-link" href="../../index.html#map-logic-timing" aria-label="在首頁的系統地圖上看第 4 章的位置"><svg class="sm-map sm-map-mini" viewBox="206 150 794 450" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid meet" style="aspect-ratio:794/450"><line class="sm-edge" data-edge="0" x1="200" y1="330" x2="290" y2="330"/><line class="sm-edge sm-dash" data-edge="1" x1="440" y1="330" x2="530" y2="330"/><line class="sm-edge sm-threat-edge" data-edge="2" x1="110" y1="112" x2="110" y2="255"/><line class="sm-edge sm-dash" data-edge="3" x1="625" y1="100" x2="625" y2="150"/><line class="sm-edge" data-edge="4" x1="720" y1="325" x2="765" y2="325"/><line class="sm-edge" data-edge="5" x1="765" y1="325" x2="765" y2="48"/><line class="sm-edge sm-dash" data-edge="6" x1="765" y1="325" x2="765" y2="538"/><line class="sm-edge" data-edge="7" x1="765" y1="48" x2="810" y2="48"/><line class="sm-edge" data-edge="8" x1="765" y1="118" x2="810" y2="118"/><line class="sm-edge" data-edge="9" x1="765" y1="188" x2="810" y2="188"/><line class="sm-edge sm-dash" data-edge="10" x1="765" y1="328" x2="810" y2="328"/><line class="sm-edge sm-dash" data-edge="11" x1="765" y1="398" x2="810" y2="398"/><line class="sm-edge sm-dash" data-edge="12" x1="765" y1="468" x2="810" y2="468"/><line class="sm-edge sm-dash" data-edge="13" x1="765" y1="538" x2="810" y2="538"/><line class="sm-edge sm-dash" data-edge="14" x1="765" y1="258" x2="810" y2="258"/><line class="sm-edge sm-dash" data-edge="15" x1="810" y1="272" x2="704" y2="272"/><g class="sm-n sm-threat sm-p2 off" data-ch="cross-site"><rect class="sm-box" x="20" y="20" width="180" height="92" rx="8"/><text class="sm-mini-t" x="110.0" y="68.0" text-anchor="middle" dominant-baseline="central" font-size="56">10</text></g><g class="sm-n sm-frame off" data-ch="web-http"><rect class="sm-box" x="20" y="255" width="180" height="150" rx="10"/><text class="sm-mini-t" x="50" y="285" text-anchor="middle" dominant-baseline="central" font-size="48">1</text></g><g class="sm-n sm-node off" data-ch="server-input"><rect class="sm-box" x="30" y="322" width="160" height="64" rx="8"/><text class="sm-mini-t" x="110.0" y="356.0" text-anchor="middle" dominant-baseline="central" font-size="51">2</text></g><g class="sm-n sm-node sm-p2 off" data-ch="proxy-cache"><rect class="sm-box" x="290" y="240" width="150" height="180" rx="8"/><text class="sm-mini-t" x="365.0" y="332.0" text-anchor="middle" dominant-baseline="central" font-size="56">9</text></g><g class="sm-n sm-frame off" data-ch="web-http"><rect class="sm-box" x="530" y="150" width="190" height="410" rx="10"/><text class="sm-mini-t" x="560" y="180" text-anchor="middle" dominant-baseline="central" font-size="48">1</text></g><g class="sm-n sm-node off" data-ch="identity"><rect class="sm-box" x="546" y="194" width="158" height="56" rx="8"/><text class="sm-mini-t" x="625.0" y="224.0" text-anchor="middle" dominant-baseline="central" font-size="45">3</text></g><g class="sm-n sm-node sm-p2 off" data-ch="apis"><rect class="sm-box" x="546" y="262" width="158" height="52" rx="8"/><text class="sm-mini-t" x="625.0" y="290.0" text-anchor="middle" dominant-baseline="central" font-size="42">5</text></g><g class="sm-n sm-node sm-p2 off" data-ch="llm"><rect class="sm-box" x="810" y="230" width="170" height="56" rx="8"/><text class="sm-mini-t" x="895.0" y="260.0" text-anchor="middle" dominant-baseline="central" font-size="45">8</text></g><g class="sm-n sm-node on" data-ch="logic-timing"><rect class="sm-box" x="546" y="320" width="158" height="52" rx="8"/><text class="sm-mini-t" x="625.0" y="348.0" text-anchor="middle" dominant-baseline="central" font-size="42">4</text></g><g class="sm-n sm-node on" data-ch="logic-timing"><rect class="sm-box" x="546" y="378" width="158" height="52" rx="8"/><text class="sm-mini-t" x="625.0" y="406.0" text-anchor="middle" dominant-baseline="central" font-size="42">4</text></g><g class="sm-n sm-node sm-p2 off" data-ch="server-actions"><rect class="sm-box" x="546" y="436" width="158" height="52" rx="8"/><text class="sm-mini-t" x="625.0" y="464.0" text-anchor="middle" dominant-baseline="central" font-size="42">6</text></g><g class="sm-n sm-node off" data-ch="web-http"><rect class="sm-box" x="546" y="494" width="158" height="52" rx="8"/><text class="sm-mini-t" x="625.0" y="522.0" text-anchor="middle" dominant-baseline="central" font-size="42">1</text></g><g class="sm-n sm-node sm-p2 off" data-ch="delegated-identity"><rect class="sm-box" x="530" y="20" width="190" height="80" rx="8"/><text class="sm-mini-t" x="625.0" y="62.0" text-anchor="middle" dominant-baseline="central" font-size="56">7</text></g><g class="sm-n sm-node off" data-ch="server-input"><rect class="sm-box" x="810" y="20" width="170" height="56" rx="8"/><text class="sm-mini-t" x="895.0" y="50.0" text-anchor="middle" dominant-baseline="central" font-size="45">2</text></g><g class="sm-n sm-node off" data-ch="server-input"><rect class="sm-box" x="810" y="90" width="170" height="56" rx="8"/><text class="sm-mini-t" x="895.0" y="120.0" text-anchor="middle" dominant-baseline="central" font-size="45">2</text></g><g class="sm-n sm-node off" data-ch="server-input"><rect class="sm-box" x="810" y="160" width="170" height="56" rx="8"/><text class="sm-mini-t" x="895.0" y="190.0" text-anchor="middle" dominant-baseline="central" font-size="45">2</text></g><g class="sm-n sm-node sm-p2 off" data-ch="server-actions"><rect class="sm-box" x="810" y="300" width="170" height="56" rx="8"/><text class="sm-mini-t" x="895.0" y="330.0" text-anchor="middle" dominant-baseline="central" font-size="45">6</text></g><g class="sm-n sm-node sm-p2 off" data-ch="server-actions"><rect class="sm-box" x="810" y="370" width="170" height="56" rx="8"/><text class="sm-mini-t" x="895.0" y="400.0" text-anchor="middle" dominant-baseline="central" font-size="45">6</text></g><g class="sm-n sm-node sm-p2 off" data-ch="server-actions"><rect class="sm-box" x="810" y="440" width="170" height="56" rx="8"/><text class="sm-mini-t" x="895.0" y="470.0" text-anchor="middle" dominant-baseline="central" font-size="45">6</text></g><g class="sm-n sm-node sm-p2 off" data-ch="server-actions"><rect class="sm-box" x="810" y="506" width="170" height="66" rx="8"/><text class="sm-mini-t" x="895.0" y="541.0" text-anchor="middle" dominant-baseline="central" font-size="53">6</text></g><g class="sm-n sm-pill off" data-ch="web-http"><rect class="sm-pill-box" x="213" y="306" width="64" height="48" rx="24"/><text class="sm-mini-t" x="245" y="332" text-anchor="middle" dominant-baseline="central" font-size="38">1</text></g><g class="sm-n sm-pill off" data-ch="web-http"><rect class="sm-pill-box" x="453" y="306" width="64" height="48" rx="24"/><text class="sm-mini-t" x="485" y="332" text-anchor="middle" dominant-baseline="central" font-size="38">1</text></g><g class="sm-n sm-pill off" data-ch="cross-site"><rect class="sm-pill-box" x="78" y="153" width="64" height="48" rx="24"/><text class="sm-mini-t" x="110" y="179" text-anchor="middle" dominant-baseline="central" font-size="38">10</text></g><g class="sm-n sm-pill off" data-ch="delegated-identity"><rect class="sm-pill-box" x="593" y="101" width="64" height="48" rx="24"/><text class="sm-mini-t" x="625" y="127" text-anchor="middle" dominant-baseline="central" font-size="38">7</text></g></svg></a><p class="sm-cap">位置：第 4 章　業務邏輯與競態條件</p><ul class="sm-chips sm-comps" aria-label="本章元件"><li>Business logic</li><li>Race conditions</li></ul><p class="sm-mini-hint">點地圖：到首頁地圖看這一章</p></section></aside>
 <main id="main" class="sm-doc" tabindex="-1">
-<article class="content sm-article is-placeholder">
-<div class="placeholder"><p>本節尚未撰寫。</p><p>預計回答的問題已列在上方；完成後會在這裡提供完整講解、例子與圖解。</p></div>
+<article class="content sm-article">
+<svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden"><symbol id="icon-browser" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="40" height="36" rx="9" fill="var(--icon-user-soft)"/><path d="M4 18h40"/><circle cx="11" cy="12" r="2.2" fill="var(--icon-user)" stroke="none"/><circle cx="18" cy="12" r="2.2" fill="var(--icon-user)" stroke="none"/><rect x="11" y="24" width="12" height="11" rx="4" fill="var(--icon-user)" stroke-width="2.6"/><path d="M28 26h8M28 33h6"/></symbol><symbol id="icon-cart" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13h30l-4 15H16z" fill="var(--icon-commerce)"/><path d="M4 7h6l7 23h21" fill="none"/><circle cx="19" cy="38.5" r="3.5" fill="var(--icon-commerce-soft)"/><circle cx="35" cy="38.5" r="3.5" fill="var(--icon-commerce-soft)"/></symbol><symbol id="icon-check" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="19" fill="var(--icon-ok-soft)"/><path d="M14.5 24.5l7 7L34 17.5" stroke="var(--icon-ok)" stroke-width="4.6"/></symbol><symbol id="icon-cross" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="19" fill="var(--icon-bad-soft)"/><path d="M17 17l14 14M31 17L17 31" stroke="var(--icon-bad)" stroke-width="4.6"/></symbol><symbol id="icon-database" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 12v24c0 4.5 8 8 17 8s17-3.5 17-8V12z" fill="var(--icon-data-soft)"/><path d="M7 24c0 4.5 8 8 17 8s17-3.5 17-8"/><ellipse cx="24" cy="12" rx="17" ry="7" fill="var(--icon-data)"/></symbol><symbol id="icon-envelope" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="9" width="40" height="30" rx="9" fill="var(--icon-commerce-soft)"/><path d="M7 15l17 13 17-13" fill="var(--icon-commerce)"/></symbol><symbol id="icon-server" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4.5" width="38" height="11.5" rx="5.75" fill="var(--icon-server-soft)"/><circle cx="12.5" cy="10.25" r="2.3" fill="var(--icon-server)" stroke="none"/><path d="M20 10.25h14"/><rect x="5" y="18.25" width="38" height="11.5" rx="5.75" fill="var(--icon-server-soft)"/><circle cx="12.5" cy="24.0" r="2.3" fill="var(--icon-server)" stroke="none"/><path d="M20 24.0h14"/><rect x="5" y="32" width="38" height="11.5" rx="5.75" fill="var(--icon-server-soft)"/><circle cx="12.5" cy="37.75" r="2.3" fill="var(--icon-server)" stroke="none"/><path d="M20 37.75h14"/></symbol><symbol id="icon-warning" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 5c1.7 0 3.1.9 4 2.4L43 34c1.8 3.3-.5 7.5-4.3 7.5H9.3C5.5 41.5 3.2 37.3 5 34L20 7.4C20.9 5.9 22.3 5 24 5z" fill="var(--icon-warn)" fill-opacity=".85"/><path d="M24 17v10" stroke-width="4"/><circle cx="24" cy="34" r="2" fill="currentColor" stroke="none"/></symbol><symbol id="legend-input" overflow="visible"><rect width="26" height="16" rx="4" fill="var(--accent-soft)" stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 3"/><text x="34" y="13" font-size="12" fill="currentColor">使用者輸入</text></symbol></svg><p><strong>本節模型</strong>：tickets.example.com 的購物車套用優惠碼</p>
+<figure id="rc-coupon-scene">
+  <svg viewBox="0 0 640 230" role="img" aria-labelledby="rc-coupon-scene-t" style="color:var(--text)">
+    <title id="rc-coupon-scene-t">你在購物車輸入優惠碼 SPRING10 並按下套用，瀏覽器以 POST /cart/coupon 送出；網站程式向資料庫查 alice 用過這組碼沒有，沒用過就套用折扣、記為已使用，再把折後的總額傳回頁面</title>
+    <defs><marker id="rc-coupon-scene-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+    <rect x="4" y="30" width="140" height="150" rx="8" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="74" y="22" font-size="11" text-anchor="middle" fill="currentColor" font-weight="700">瀏覽器：購物車</text>
+    <use href="#icon-cart" x="56" y="36" width="36" height="36" style="color:var(--text)"/>
+    <rect x="14" y="80" width="120" height="22" rx="11" fill="var(--accent-soft)" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <text x="74" y="95" font-size="11" text-anchor="middle" fill="currentColor" font-weight="700" style="font-family:var(--font-mono)">SPRING10</text>
+    <rect x="14" y="108" width="120" height="22" rx="11" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="74" y="123" font-size="11" text-anchor="middle" fill="currentColor">套用</text>
+    <text x="74" y="156" font-size="11" text-anchor="middle" fill="currentColor">總額 NT$ 2,160</text>
+    <rect x="262" y="30" width="128" height="150" rx="8" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="326" y="22" font-size="11" text-anchor="middle" fill="currentColor" font-weight="700">網站程式</text>
+    <use href="#icon-server" x="306" y="40" width="40" height="40" style="color:var(--text)"/>
+    <text x="326" y="106" font-size="11" text-anchor="middle" fill="currentColor">檢查用過沒有</text>
+    <text x="326" y="126" font-size="11" text-anchor="middle" fill="currentColor">套用九折</text>
+    <text x="326" y="146" font-size="11" text-anchor="middle" fill="currentColor">記為已使用</text>
+    <rect x="496" y="30" width="140" height="150" rx="8" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="566" y="22" font-size="11" text-anchor="middle" fill="currentColor" font-weight="700">資料庫</text>
+    <use href="#icon-database" x="546" y="40" width="40" height="40" style="color:var(--text)"/>
+    <text x="566" y="106" font-size="11" text-anchor="middle" fill="currentColor">SPRING10 使用紀錄</text>
+    <text x="566" y="126" font-size="11" text-anchor="middle" fill="currentColor" style="font-family:var(--font-mono)">alice：未使用</text>
+    <path d="M146 84 H258" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#rc-coupon-scene-ah)"/>
+    <text x="202" y="62" font-size="11" text-anchor="middle" fill="currentColor" style="font-family:var(--font-mono)">① POST</text>
+    <text x="202" y="77" font-size="11" text-anchor="middle" fill="currentColor" style="font-family:var(--font-mono)">/cart/coupon</text>
+    <path d="M392 72 H492" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#rc-coupon-scene-ah)"/>
+    <text x="442" y="64" font-size="11" text-anchor="middle" fill="currentColor">② 查用過沒有</text>
+    <path d="M492 112 H392" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#rc-coupon-scene-ah)"/>
+    <text x="442" y="104" font-size="11" text-anchor="middle" fill="currentColor">③ 未使用</text>
+    <path d="M392 152 H492" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#rc-coupon-scene-ah)"/>
+    <text x="442" y="144" font-size="11" text-anchor="middle" fill="currentColor">④ 記為已使用</text>
+    <path d="M258 160 H146" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#rc-coupon-scene-ah)"/>
+    <text x="202" y="152" font-size="11" text-anchor="middle" fill="currentColor">⑤ 折後的購物車</text>
+    <use href="#legend-input" x="262" y="204"/>
+  </svg>
+  <figcaption><span class="fig-num">圖 4.2.0-1</span> 套用優惠碼時，網站程式先查使用紀錄，再套用折扣並記為已使用</figcaption>
+</figure>
+<p>你以 alice 登入，在購物車輸入優惠碼 SPRING10 按下套用，瀏覽器送出下面的請求。網站程式先到資料庫查 alice 用過這組碼沒有，沒用過就把九折算進總額，再記下 alice 已經用過，最後把折後的購物車傳回頁面。這組碼每個帳號只能用一次。</p>
+<div class="rr rr-stack"><div class="rr-frame"><div class="rr-pane rr-req"><div class="rr-ph">Request</div><pre data-lang="http"><code><span class="ln"><span class="tok-method">POST</span> <span class="tok-path">/cart/coupon</span> <span class="tok-keyword">HTTP/1.1</span></span><span class="ln"><span class="tok-header">Host:</span> <span class="tok-host">tickets.example.com</span></span><span class="ln"><span class="tok-header">Cookie:</span> <span class="tok-attr">session</span>=<span class="tok-value">a1b2…</span></span><span class="ln"><span class="tok-header">Content-Type:</span> <span class="tok-nb">application/x-www-form-urlencoded</span></span><span class="ln"></span><span class="ln"><span class="tok-param">code</span>=<span class="tok-value">SPRING10</span></span></code></pre></div><div class="rr-pane rr-res"><div class="rr-ph">Response</div><pre data-lang="http"><code><span class="ln"><span class="tok-keyword">HTTP/1.1</span> <span class="tok-status">200</span> OK</span><span class="ln"><span class="tok-header">Content-Type:</span> text/html</span><span class="ln"></span><span class="ln"><span class="tok-placeholder">[購物車頁：優惠碼 SPRING10（九折）−NT$ 240，總額 NT$ 2,160]</span></span></code></pre></div></div></div>
+<p>上一節 <a href="../business-logic/index.html#logic-flaws">Business Logic Vulnerabilities</a> 的例子，請求一個接一個送出就能讓網站做出規則不允許的事。SPRING10 依序送兩次，第二次會被正確擋下；問題出在兩個請求同時抵達、同時被處理的時候。</p>
+
+<h2 id="what-is-race"><span class="num">4.2.1</span> 什麼是競態條件</h2>
+<p>網站通常同時處理多個請求：每個請求交給一個執行緒（thread，網站程式處理請求的執行單位），多個執行緒同時在跑。這些執行緒讀寫同一筆資料，網站又沒有足夠的保護時，它們會互相干擾，產生非預期的結果，這類漏洞稱為<strong>競態條件</strong>（race condition）。下圖用一個計數器說明：兩個執行緒各自把它加一，左邊依序處理，右邊同時處理。</p>
+<figure id="rc-collision">
+  <svg viewBox="0 0 640 270" role="img" aria-labelledby="rc-collision-t" style="color:var(--text)">
+    <title id="rc-collision-t">左邊依序處理：執行緒 A 讀取 0、寫入 1 之後，B 才讀取 1、寫入 2，計數器最後是 2。右邊同時處理：A 讀取 0、B 也讀取 0，A 寫入 1、B 寫入 1，計數器最後是 1；A 讀取到寫入之間用紅框標出 race window</title>
+    <text x="160" y="16" font-size="12" text-anchor="middle" fill="currentColor" font-weight="700">依序處理</text>
+    <text x="480" y="16" font-size="12" text-anchor="middle" fill="currentColor" font-weight="700">同時處理</text>
+    <line x1="320" y1="6" x2="320" y2="264" stroke="currentColor" stroke-width="1" opacity="0.3"/>
+    <text x="85" y="40" font-size="11" text-anchor="middle" fill="currentColor" font-weight="700">執行緒 A</text>
+    <text x="235" y="40" font-size="11" text-anchor="middle" fill="currentColor" font-weight="700">執行緒 B</text>
+    <rect x="30" y="60" width="110" height="24" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="85" y="76" font-size="11" text-anchor="middle" fill="currentColor">讀取：0</text>
+    <rect x="30" y="100" width="110" height="24" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="85" y="116" font-size="11" text-anchor="middle" fill="currentColor">寫入：1</text>
+    <rect x="180" y="140" width="110" height="24" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="235" y="156" font-size="11" text-anchor="middle" fill="currentColor">讀取：1</text>
+    <rect x="180" y="180" width="110" height="24" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="235" y="196" font-size="11" text-anchor="middle" fill="currentColor">寫入：2</text>
+    <text x="160" y="236" font-size="11" text-anchor="middle" fill="currentColor">B 在 A 寫入之後才讀取</text>
+    <text x="160" y="256" font-size="11" text-anchor="middle" fill="currentColor" font-weight="700">計數器最後是 2</text>
+    <text x="405" y="40" font-size="11" text-anchor="middle" fill="currentColor" font-weight="700">執行緒 A</text>
+    <text x="555" y="40" font-size="11" text-anchor="middle" fill="currentColor" font-weight="700">執行緒 B</text>
+    <rect x="336" y="54" width="290" height="116" rx="6" fill="none" stroke="var(--icon-bad)" stroke-width="2"/>
+    <rect x="350" y="60" width="110" height="24" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="405" y="76" font-size="11" text-anchor="middle" fill="currentColor">讀取：0</text>
+    <rect x="500" y="100" width="110" height="24" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="555" y="116" font-size="11" text-anchor="middle" fill="currentColor">讀取：0</text>
+    <rect x="350" y="140" width="110" height="24" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="405" y="156" font-size="11" text-anchor="middle" fill="currentColor">寫入：1</text>
+    <rect x="500" y="180" width="110" height="24" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="555" y="196" font-size="11" text-anchor="middle" fill="currentColor">寫入：1</text>
+    <text x="480" y="236" font-size="11" text-anchor="middle" fill="currentColor">紅框是 race window：B 讀到 A 還沒寫回的舊值</text>
+    <text x="480" y="256" font-size="11" text-anchor="middle" fill="currentColor" font-weight="700">計數器最後是 1，少加了一次</text>
+  </svg>
+  <figcaption><span class="fig-num">圖 4.2.1-1</span> 兩個執行緒各加一次：依序處理得到 2，讀寫交錯時只得到 1</figcaption>
+</figure>
+<p>右邊的 A 讀完、還沒寫回之前，B 也讀到同一個舊值，兩次加一最後只留下一次。多個執行緒同時操作同一筆資料而產生非預期結果，稱為<strong>碰撞</strong>（collision）；碰撞可能發生的那段時間稱為 <strong>race window</strong>，通常很短，例如網站程式兩次存取資料庫之間的一瞬間。</p>
+<p>碰撞的影響取決於它發生在哪個功能：發生在優惠碼上，網站少收錢；發生在登入流程裡，可能有人略過了驗證。競態條件和業務邏輯漏洞關係密切，差別在請求送出的時機。本節講的手法與 Academy 的 Lab 多數來自 PortSwigger Research 在 Black Hat USA 2023 發表的研究，白皮書是 <a href="https://portswigger.net/research/smashing-the-state-machine">Smashing the state machine</a>。</p>
+
+<h2 id="limit-overrun"><span class="num">4.2.2</span> 超出限制的競態</h2>
+<p>最常見的競態是 <strong>limit overrun</strong>（超出限制）：網站設下的某個限制，被同時送出的請求通過了不只一次。<a href="../business-logic/index.html#coupon-rules">Business Logic Vulnerabilities</a> 的優惠碼交替套用，是依序送出就能多拿折扣的例子。</p>
+<p>套用 SPRING10 時，網站程式分三步：第一步檢查 alice 用過這組碼沒有，第二步把九折算進購物車總額，第三步在資料庫記下 alice 已經用過。依序送出兩次，第二個請求在第一步就被擋下。兩個請求幾乎同時抵達時，兩個都在對方的第三步之前做完第一步，看到的都是「沒用過」：</p>
+<figure id="rc-coupon-timeline">
+  <svg viewBox="0 0 640 262" role="img" aria-labelledby="rc-coupon-timeline-t" style="color:var(--text)">
+    <title id="rc-coupon-timeline-t">時間由上往下。請求 1 與請求 2 依序經過提交 SPRING10、檢查是否用過、套用九折、記為已使用；兩者的檢查結果都是沒用過，兩次套用都發生在任何一次記為已使用之前，這段時間用紅框標出 race window</title>
+    <defs><marker id="rc-coupon-timeline-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+    <path d="M40 34 V230" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#rc-coupon-timeline-ah)"/>
+    <text x="40" y="248" font-size="11" text-anchor="middle" fill="currentColor">時間</text>
+    <text x="200" y="22" font-size="12" text-anchor="middle" fill="currentColor" font-weight="700">請求 1</text>
+    <text x="440" y="22" font-size="12" text-anchor="middle" fill="currentColor" font-weight="700">請求 2</text>
+    <rect x="110" y="34" width="180" height="24" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="200" y="50" font-size="11" text-anchor="middle" fill="currentColor">提交 SPRING10</text>
+    <rect x="350" y="52" width="180" height="24" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="440" y="68" font-size="11" text-anchor="middle" fill="currentColor">提交 SPRING10</text>
+    <rect x="100" y="84" width="440" height="110" rx="6" fill="none" stroke="var(--icon-bad)" stroke-width="2"/>
+    <text x="548" y="143" font-size="11" text-anchor="start" fill="currentColor" font-weight="700">race window</text>
+    <rect x="110" y="90" width="180" height="24" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="200" y="106" font-size="11" text-anchor="middle" fill="currentColor">檢查：沒用過</text>
+    <rect x="350" y="108" width="180" height="24" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="440" y="124" font-size="11" text-anchor="middle" fill="currentColor">檢查：沒用過</text>
+    <rect x="110" y="140" width="180" height="24" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="200" y="156" font-size="11" text-anchor="middle" fill="currentColor">套用九折</text>
+    <rect x="350" y="162" width="180" height="24" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="440" y="178" font-size="11" text-anchor="middle" fill="currentColor">套用九折</text>
+    <rect x="110" y="202" width="180" height="24" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="200" y="218" font-size="11" text-anchor="middle" fill="currentColor">記為已使用</text>
+    <rect x="350" y="220" width="180" height="24" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="440" y="236" font-size="11" text-anchor="middle" fill="currentColor">記為已使用</text>
+  </svg>
+  <figcaption><span class="fig-num">圖 4.2.2-1</span> 兩個請求都在對方記為已使用之前通過檢查，折扣套用了兩次</figcaption>
+</figure>
+<p>從第一個請求開始處理，到資料庫記下「已使用」為止，網站處在一種<strong>暫時狀態</strong>（sub-state）：這個狀態在處理途中出現，處理完就離開。此時折扣已經算進總額，「已使用」還沒寫入，這段時間就是 SPRING10 的 race window。</p>
+<p>範例網站的購物車放了兩張 Jazz in the Park 爵士音樂會全票，小計 NT$2,400。左邊依序套用兩次 SPRING10，第二次回「每個帳號限用一次，你已經用過了」；右邊兩次幾乎同時送出，兩次都通過：</p>
+<figure id="rc-coupon-shots" class="shot shot-pair">
+  <div class="shot-cell"><img src="../../assets/shots/race-conditions/race2-sequential.png?v=098eec27" alt="購物車：兩張全票小計 NT$ 2,400，優惠碼 SPRING10（九折）−NT$ 240 一列，總額 NT$ 2,160，下方訊息「優惠碼 SPRING10 每個帳號限用一次，你已經用過了」" width="593" height="458"><span class="shot-label">依序送出兩次</span></div>
+  <div class="shot-cell"><img src="../../assets/shots/race-conditions/race2-concurrent.png?v=60da2146" alt="購物車：兩張全票小計 NT$ 2,400，優惠碼 SPRING10（九折）出現兩列，−NT$ 240 與 −NT$ 216，總額 NT$ 1,944，下方訊息「已套用優惠碼 SPRING10」" width="593" height="492"><span class="shot-label">同時送出兩次</span></div>
+  <figcaption><span class="fig-num">圖 4.2.2-2</span> 依序送出時折扣只出現一次，同時送出時 SPRING10 被套用兩次</figcaption>
+</figure>
+<p>右邊的第二筆折扣是 NT$216：網站依套用的順序計算，第二筆以第一筆折後的 NT$2,160 再打九折。總額從 NT$2,160 降到 NT$1,944，差額就是這組碼被多用一次的結果。</p>
+<p>這個模式也會出現在其他「只能做一次」或「最多做幾次」的功能上。下表中的 CAPTCHA 是網站用來確認操作者是真人的圖形或題目，每個答案應該只能通過一次：</p>
+<div class="tbl-wrap"><table id="rc-overrun-variants">
+<caption><span class="tbl-num">表 4.2.2-1</span> limit overrun 的常見變體</caption>
+<thead><tr><th>變體</th><th>被超用的限制</th><th>售票平台上的功能</th></tr></thead>
+<tbody>
+<tr><td>多次兌換禮券</td><td>同一個兌換碼只能入帳一次</td><td>兌換 NT$300 電子禮券（<code>POST /account/giftcard</code>），假設檢查兌換碼與入帳分開執行</td></tr>
+<tr><td>重複評分</td><td>每個帳號對一個活動只能評一次</td><td>活動評分</td></tr>
+<tr><td>超額提領或轉帳</td><td>金額不能超過餘額</td><td>票券金轉贈</td></tr>
+<tr><td>重複使用 CAPTCHA 答案</td><td>一個答案只能用一次</td><td>搶票前的真人驗證</td></tr>
+<tr><td>超賣</td><td>庫存剩一張就只能賣一張</td><td>最後一張票被兩個人同時買下</td></tr>
+<tr><td>繞過帳號鎖定</td><td>連續失敗幾次就鎖住帳號</td><td>登入</td></tr>
+</tbody>
+</table></div>
+<p>最後一列的限制是<a href="../../identity/authentication/index.html#account-lock">帳號鎖定</a>：同一個帳號連續失敗 3 次就暫時鎖住。依序猜 bob 的密碼，第 3 次猜錯之後 bob 就被鎖住。每次登入分三步：第一步檢查 bob 的失敗次數是否已達 3 次，第二步比對密碼，第三步把失敗次數加一。猜 bob 密碼的多個登入請求同時落在第一步與第三步之間，每一個看到的失敗次數都還沒達到上限：</p>
+<figure id="rc-account-limit">
+  <svg viewBox="0 0 640 256" role="img" aria-labelledby="rc-account-limit-t" style="color:var(--text)">
+    <title id="rc-account-limit-t">帳號鎖定的三步：檢查失敗次數、比對密碼、失敗次數加一。猜 bob 密碼、帶不同密碼的五個登入請求同時通過第一步，都在任何一次加一之前做完檢查；第一步那一欄下方標出檢查時讀到 bob 的失敗次數都是 0；第一步到第三步之間用紅框標出 race window</title>
+    <defs><marker id="rc-account-limit-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+    <rect x="45" y="20" width="150" height="30" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="120" y="40" font-size="11" text-anchor="middle" fill="currentColor">第一步：檢查失敗次數</text>
+    <rect x="255" y="20" width="150" height="30" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="330" y="40" font-size="11" text-anchor="middle" fill="currentColor">第二步：比對密碼</text>
+    <rect x="465" y="20" width="150" height="30" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="540" y="40" font-size="11" text-anchor="middle" fill="currentColor">第三步：失敗次數加一</text>
+    <path d="M197 35 H251" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#rc-account-limit-ah)"/>
+    <path d="M407 35 H461" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#rc-account-limit-ah)"/>
+    <rect x="112" y="64" width="436" height="132" rx="6" fill="none" stroke="var(--icon-bad)" stroke-width="2"/>
+    <text x="330" y="78" font-size="11" text-anchor="middle" fill="currentColor" font-weight="700">race window</text>
+    <text x="20" y="98" font-size="11" text-anchor="start" fill="currentColor" style="font-family:var(--font-mono)">密碼 1</text>
+    <text x="20" y="122" font-size="11" text-anchor="start" fill="currentColor" style="font-family:var(--font-mono)">密碼 2</text>
+    <text x="20" y="146" font-size="11" text-anchor="start" fill="currentColor" style="font-family:var(--font-mono)">密碼 3</text>
+    <text x="20" y="170" font-size="11" text-anchor="start" fill="currentColor" style="font-family:var(--font-mono)">密碼 4</text>
+    <text x="20" y="194" font-size="11" text-anchor="start" fill="currentColor" style="font-family:var(--font-mono)">密碼 5</text>
+    <line x1="120" y1="94" x2="540" y2="94" stroke="currentColor" stroke-width="1.4"/>
+    <line x1="120" y1="118" x2="540" y2="118" stroke="currentColor" stroke-width="1.4"/>
+    <line x1="120" y1="142" x2="540" y2="142" stroke="currentColor" stroke-width="1.4"/>
+    <line x1="120" y1="166" x2="540" y2="166" stroke="currentColor" stroke-width="1.4"/>
+    <line x1="120" y1="190" x2="540" y2="190" stroke="currentColor" stroke-width="1.4"/>
+    <circle cx="120" cy="94" r="4" fill="currentColor"/><circle cx="330" cy="94" r="4" fill="currentColor"/><circle cx="540" cy="94" r="4" fill="currentColor"/>
+    <circle cx="120" cy="118" r="4" fill="currentColor"/><circle cx="330" cy="118" r="4" fill="currentColor"/><circle cx="540" cy="118" r="4" fill="currentColor"/>
+    <circle cx="120" cy="142" r="4" fill="currentColor"/><circle cx="330" cy="142" r="4" fill="currentColor"/><circle cx="540" cy="142" r="4" fill="currentColor"/>
+    <circle cx="120" cy="166" r="4" fill="currentColor"/><circle cx="330" cy="166" r="4" fill="currentColor"/><circle cx="540" cy="166" r="4" fill="currentColor"/>
+    <circle cx="120" cy="190" r="4" fill="currentColor"/><circle cx="330" cy="190" r="4" fill="currentColor"/><circle cx="540" cy="190" r="4" fill="currentColor"/>
+    <text x="120" y="216" font-size="11" text-anchor="middle" fill="currentColor">檢查時讀到 bob 的失敗次數：都是 0</text>
+    <text x="320" y="244" font-size="11" text-anchor="middle" fill="currentColor">五個請求都在任何一次加一之前做完檢查，五個密碼都被比對</text>
+  </svg>
+  <figcaption><span class="fig-num">圖 4.2.2-3</span> 同時抵達的登入請求都在計數更新之前通過檢查</figcaption>
+</figure>
+<p>落在 race window 內的這一批請求，每個密碼都會被比對，能試的密碼數取決於一批送出多少個請求，不受 3 次的上限限制。</p>
+<p>limit overrun 屬於一類更廣的缺陷：<strong>TOCTOU</strong>（time-of-check to time-of-use），指檢查時成立的條件，到了使用時已經改變。SPRING10 在檢查時還沒用過，到套用時已經被另一個請求用掉了。</p>
+
+<h2 id="parallel-requests"><span class="num">4.2.3</span> 平行送出請求</h2>
+<p>race window 常常只有幾毫秒。兩個請求的 race window 要重疊才會碰撞，所以請求要在幾乎同一刻送到伺服器，而網路傳輸本身就讓這件事不容易。</p>
+<p>瀏覽器或 Burp 要送請求，先和伺服器建立一條 TCP 連線（兩台電腦之間先建立好、之後用來雙向傳送資料的通道），請求透過這條連線傳送。資料在網路上被切成一個個封包（packet）送出，每個封包經過網路所花的時間每次都略有不同，這種隨機的變動稱為<strong>網路抖動</strong>（jitter）。HTTP/1 的一條連線一次只處理一個請求，要同時送出多個請求就得開多條連線；HTTP/2 可以在同一條連線上同時送出多個請求。</p>
+<p>Burp 的 Repeater（<a href="../../web-http/http-session/index.html">HTTP、Cookie 與 Burp</a> 會介紹）可以把多個分頁放進同一個群組一起送出，Burp 2023.9 起多了平行送出。平行送出時，Burp 依伺服器支援的 HTTP 版本使用兩種同步技巧。HTTP/1 用 <strong>last-byte synchronization</strong>：每條連線先送出請求除了最後一個 byte 以外的全部內容，伺服器收不到完整的請求就不會開始處理；每條連線都送好之後，再把所有最後一個 byte 一起放出。</p>
+<figure id="rc-last-byte">
+  <svg viewBox="0 0 640 214" role="img" aria-labelledby="rc-last-byte-t" style="color:var(--text)">
+    <title id="rc-last-byte-t">三條 HTTP/1 連線各先送出請求除了最後一個 byte 的內容，最後一個 byte 在同一刻放出，但走各自的連線，抵達伺服器的時間仍有差距</title>
+    <defs><marker id="rc-last-byte-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+    <text x="20" y="20" font-size="11" text-anchor="start" fill="currentColor" font-weight="700">HTTP/1：三條連線，時間由左往右</text>
+    <text x="20" y="64" font-size="11" text-anchor="start" fill="currentColor">連線 1</text>
+    <text x="20" y="108" font-size="11" text-anchor="start" fill="currentColor">連線 2</text>
+    <text x="20" y="152" font-size="11" text-anchor="start" fill="currentColor">連線 3</text>
+    <rect x="70" y="50" width="250" height="20" rx="4" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="195" y="64" font-size="11" text-anchor="middle" fill="currentColor">請求 1（扣住最後 1 byte）</text>
+    <rect x="70" y="94" width="250" height="20" rx="4" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="195" y="108" font-size="11" text-anchor="middle" fill="currentColor">請求 2（扣住最後 1 byte）</text>
+    <rect x="70" y="138" width="250" height="20" rx="4" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="195" y="152" font-size="11" text-anchor="middle" fill="currentColor">請求 3（扣住最後 1 byte）</text>
+    <line x1="370" y1="36" x2="370" y2="170" stroke="currentColor" stroke-width="1" opacity="0.5"/>
+    <text x="370" y="32" font-size="11" text-anchor="middle" fill="currentColor">同時放出</text>
+    <rect x="363" y="53" width="14" height="14" fill="currentColor"/>
+    <rect x="363" y="97" width="14" height="14" fill="currentColor"/>
+    <rect x="363" y="141" width="14" height="14" fill="currentColor"/>
+    <path d="M379 60 H466" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#rc-last-byte-ah)"/>
+    <path d="M379 104 H526" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#rc-last-byte-ah)"/>
+    <path d="M379 148 H496" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#rc-last-byte-ah)"/>
+    <text x="474" y="64" font-size="11" text-anchor="start" fill="currentColor">抵達</text>
+    <text x="534" y="108" font-size="11" text-anchor="start" fill="currentColor">抵達</text>
+    <text x="504" y="152" font-size="11" text-anchor="start" fill="currentColor">抵達</text>
+    <line x1="470" y1="176" x2="530" y2="176" stroke="var(--icon-bad)" stroke-width="2"/>
+    <line x1="470" y1="170" x2="470" y2="182" stroke="var(--icon-bad)" stroke-width="2"/>
+    <line x1="530" y1="170" x2="530" y2="182" stroke="var(--icon-bad)" stroke-width="2"/>
+    <text x="500" y="200" font-size="11" text-anchor="middle" fill="currentColor">抵達時間的差距</text>
+  </svg>
+  <figcaption><span class="fig-num">圖 4.2.3-1</span> last-byte synchronization：最後一個 byte 一起放出，抵達仍有先後</figcaption>
+</figure>
+<p>最後一個 byte 仍然走各自的連線、各自的封包，差距縮小了，網路抖動的影響還在。HTTP/2 用 <strong>single-packet attack</strong>：所有請求在同一條連線上，每個先送出大部分內容，各扣住最後一小段，再把所有的最後一小段裝進同一個 TCP 封包送出。一個封包可以同時完成 20 到 30 個請求，它們一起抵達，網路抖動對它們之間的先後沒有影響。</p>
+<figure id="rc-single-packet">
+  <svg viewBox="0 0 640 250" role="img" aria-labelledby="rc-single-packet-t" style="color:var(--text)">
+    <title id="rc-single-packet-t">上半：HTTP/2 的三個請求在同一條連線上各先送出大部分，三個最後一小段裝進同一個 TCP 封包，同時抵達伺服器。下半：HTTP/1 的三個最後一個 byte 是三個封包，各自受網路抖動影響，抵達時間不同</title>
+    <defs><marker id="rc-single-packet-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+    <text x="20" y="20" font-size="11" text-anchor="start" fill="currentColor" font-weight="700">HTTP/2 single-packet attack：一條連線</text>
+    <rect x="20" y="34" width="220" height="16" rx="4" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="130" y="46" font-size="11" text-anchor="middle" fill="currentColor">請求 1 的大部分</text>
+    <rect x="20" y="56" width="220" height="16" rx="4" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="130" y="68" font-size="11" text-anchor="middle" fill="currentColor">請求 2 的大部分</text>
+    <rect x="20" y="78" width="220" height="16" rx="4" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="130" y="90" font-size="11" text-anchor="middle" fill="currentColor">請求 3 的大部分</text>
+    <rect x="290" y="30" width="90" height="68" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.6"/>
+    <rect x="300" y="38" width="70" height="12" fill="currentColor" opacity="0.6"/>
+    <rect x="300" y="56" width="70" height="12" fill="currentColor" opacity="0.6"/>
+    <rect x="300" y="74" width="70" height="12" fill="currentColor" opacity="0.6"/>
+    <text x="335" y="112" font-size="11" text-anchor="middle" fill="currentColor">一個 TCP 封包</text>
+    <text x="130" y="112" font-size="11" text-anchor="middle" fill="currentColor">大部分先送出，伺服器等最後一小段</text>
+    <text x="454" y="56" font-size="11" text-anchor="middle" fill="currentColor">1、2、3 的最後一小段</text>
+    <path d="M382 64 H526" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#rc-single-packet-ah)"/>
+    <use href="#icon-server" x="536" y="44" width="40" height="40" style="color:var(--text)"/>
+    <text x="556" y="100" font-size="11" text-anchor="middle" fill="currentColor">三個同時抵達</text>
+    <line x1="20" y1="128" x2="620" y2="128" stroke="currentColor" stroke-width="1" opacity="0.3"/>
+    <text x="20" y="150" font-size="11" text-anchor="start" fill="currentColor" font-weight="700">對照 HTTP/1 last-byte：三條連線、三個封包</text>
+    <rect x="290" y="164" width="14" height="14" fill="currentColor" opacity="0.6"/>
+    <rect x="290" y="192" width="14" height="14" fill="currentColor" opacity="0.6"/>
+    <rect x="290" y="220" width="14" height="14" fill="currentColor" opacity="0.6"/>
+    <path d="M306 171 H446" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#rc-single-packet-ah)"/>
+    <path d="M306 199 H506" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#rc-single-packet-ah)"/>
+    <path d="M306 227 H476" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#rc-single-packet-ah)"/>
+    <text x="20" y="203" font-size="11" text-anchor="start" fill="currentColor">各自受網路抖動影響</text>
+    <text x="520" y="203" font-size="11" text-anchor="start" fill="currentColor">先後不定</text>
+  </svg>
+  <figcaption><span class="fig-num">圖 4.2.3-2</span> single-packet attack 把所有最後一小段放進同一個封包，抵達時間一致</figcaption>
+</figure>
+<p>請求同時抵達之後，伺服器處理每個請求的速度仍有差異，稱為伺服器端的抖動（server-side jitter）：哪個請求先處理到檢查那一步並不固定。兩個請求就足以產生碰撞，多送幾個可以抵消這種差異，讓其中至少兩個的 race window 重疊：</p>
+<figure id="rc-server-jitter">
+  <svg viewBox="0 0 640 214" role="img" aria-labelledby="rc-server-jitter-t" style="color:var(--text)">
+    <title id="rc-server-jitter-t">三個請求同時抵達伺服器，但各自開始處理的時間不同，race window 落在不同位置：請求 1 與請求 2 的 race window 重疊，請求 3 的與前兩個錯開</title>
+    <line x1="100" y1="26" x2="100" y2="160" stroke="currentColor" stroke-width="1.2"/>
+    <text x="100" y="20" font-size="11" text-anchor="middle" fill="currentColor">同時抵達</text>
+    <text x="20" y="56" font-size="11" text-anchor="start" fill="currentColor">請求 1</text>
+    <text x="20" y="100" font-size="11" text-anchor="start" fill="currentColor">請求 2</text>
+    <text x="20" y="144" font-size="11" text-anchor="start" fill="currentColor">請求 3</text>
+    <rect x="100" y="42" width="60" height="20" rx="4" fill="currentColor" opacity="0.18"/>
+    <rect x="160" y="42" width="110" height="20" rx="4" fill="none" stroke="var(--icon-bad)" stroke-width="2"/>
+    <text x="215" y="56" font-size="11" text-anchor="middle" fill="currentColor">race window</text>
+    <rect x="100" y="86" width="110" height="20" rx="4" fill="currentColor" opacity="0.18"/>
+    <rect x="210" y="86" width="110" height="20" rx="4" fill="none" stroke="var(--icon-bad)" stroke-width="2"/>
+    <text x="265" y="100" font-size="11" text-anchor="middle" fill="currentColor">race window</text>
+    <rect x="100" y="130" width="250" height="20" rx="4" fill="currentColor" opacity="0.18"/>
+    <rect x="350" y="130" width="110" height="20" rx="4" fill="none" stroke="var(--icon-bad)" stroke-width="2"/>
+    <text x="405" y="144" font-size="11" text-anchor="middle" fill="currentColor">race window</text>
+    <line x1="210" y1="116" x2="270" y2="116" stroke="var(--icon-bad)" stroke-width="2"/>
+    <line x1="210" y1="110" x2="210" y2="122" stroke="var(--icon-bad)" stroke-width="2"/>
+    <line x1="270" y1="110" x2="270" y2="122" stroke="var(--icon-bad)" stroke-width="2"/>
+    <text x="290" y="120" font-size="11" text-anchor="start" fill="currentColor">重疊</text>
+    <rect x="480" y="46" width="26" height="12" rx="3" fill="currentColor" opacity="0.18"/>
+    <text x="512" y="56" font-size="11" text-anchor="start" fill="currentColor">開始處理前的等待</text>
+    <text x="320" y="188" font-size="11" text-anchor="middle" fill="currentColor">請求 1、2 的 race window 重疊而碰撞，請求 3 和它們錯開</text>
+  </svg>
+  <figcaption><span class="fig-num">圖 4.2.3-3</span> 同時抵達的請求開始處理的時間仍不同，多送幾個才更可能有兩個重疊</figcaption>
+</figure>
+<p>Repeater 分頁群組的送法有三種（見 <a href="https://portswigger.net/burp/documentation/desktop/tools/repeater/send-group">Burp 文件</a>），平行送出用的就是上面兩種同步技巧：</p>
+<div class="tbl-wrap"><table id="rc-repeater-modes">
+<caption><span class="tbl-num">表 4.2.3-1</span> Repeater 分頁群組的三種送法</caption>
+<thead><tr><th>送法</th><th>連線方式</th><th>用途</th></tr></thead>
+<tbody>
+<tr><td>依序送出（單一連線）</td><td>所有請求共用一條連線，一個處理完才送下一個</td><td>連線建立好之後，比較各請求的處理時間</td></tr>
+<tr><td>依序送出（分開連線）</td><td>每個請求各開一條連線，一個處理完才送下一個</td><td>取得依序處理時的行為，當作對照組</td></tr>
+<tr><td>平行送出</td><td>HTTP/1 用 last-byte synchronization，HTTP/2 用 single-packet attack</td><td>讓請求同時抵達，製造碰撞</td></tr>
+</tbody>
+</table></div>
+<aside class="practice" aria-label="Lab 練習">
+<p>PortSwigger Academy 的對應練習（主題頁 <a href="https://portswigger.net/web-security/race-conditions">Race conditions</a>）：</p>
+<ul>
+  <li><a href="https://portswigger.net/web-security/race-conditions/lab-race-conditions-limit-overrun">Limit overrun race conditions</a>：對應 SPRING10 的例子：Lab 商店的優惠碼正常只能套用一次，再套用會回已套用的訊息。要觀察平行送出套用優惠碼的請求之後，購物車的總額被折了幾次，回應說成功的數量只是線索。</li>
+  <li><a href="https://portswigger.net/web-security/race-conditions/lab-race-conditions-bypassing-rate-limits">Bypassing rate limits via race conditions</a>：對應帳號鎖定的例子：Lab 依帳號計算失敗次數，連續失敗超過 3 次就暫時鎖住，Lab 的 carlos 相當於正文被猜密碼的 bob。要觀察同一批同時送出的登入請求裡，超過上限之後仍回一般帳密錯誤訊息、沒有回鎖定訊息的有幾個。這個 Lab 要一次送出整份候選密碼清單，需要 Burp 的免費擴充 Turbo Intruder。</li>
+</ul>
+</aside>
+
+<h2 id="hidden-multi-step"><span class="num">4.2.4</span> 單一請求內的多步驟</h2>
+<p>一個請求在伺服器內部也可能分成好幾步執行，途中經過暫時狀態。另一個碰到同一份資料的請求若剛好在這段時間被處理，就會用到這個暫時狀態。這種例子不屬於 limit overrun：沒有哪個限制被多用，被利用的是暫時狀態本身。</p>
+<p><a href="../../identity/authentication/index.html#two-factor">雙因素驗證的漏洞</a>有一種依序就成立的版本：帳密通過後，伺服器就把 session 當成已登入，直接開受保護頁就略過了驗證碼。如果帳號頁等受保護頁會檢查 session 裡「還需要驗證碼」的標記，這個依序的做法就失效。假設登入請求 <code>POST /login</code> 在伺服器裡的處理步驟如下：</p>
+<pre data-lang="python" id="rc-2fa-code"><code>session[<span class="tok-string">'userid'</span>] = user.<span class="tok-attr">id</span>           <span class="tok-comment"># 第一步：記下登入的帳號</span>
+<span class="tok-keyword">if</span> user.<span class="tok-attr">two_factor_enabled</span>:
+    session[<span class="tok-string">'need_2fa'</span>] = <span class="tok-keyword">True</span>        <span class="tok-comment"># 第二步：標記還需要驗證碼</span>
+    <span class="tok-func">send_code</span>(user.<span class="tok-attr">email</span>)             <span class="tok-comment"># 第三步：寄出驗證碼</span>
+    <span class="tok-func">redirect</span>(<span class="tok-string">'/login/verify'</span>)         <span class="tok-comment"># 導向輸入驗證碼的頁面</span></code></pre>
+<p>第一步和第二步之間，session 已經有 userid，卻還沒有 <code>need_2fa</code> 標記。帳號頁 <code>GET /account</code> 只看到 session 有 userid、沒有標記，就當成已經完成登入。在登入請求處理的同時送出 <code>GET /account</code>，只要它落在這段時間裡就會通過：</p>
+<figure id="rc-2fa-timeline">
+  <svg viewBox="0 0 640 220" role="img" aria-labelledby="rc-2fa-timeline-t" style="color:var(--text)">
+    <title id="rc-2fa-timeline-t">POST /login 在伺服器內依序設定 session userid、標記需要 2FA、寄出驗證碼並導向輸入頁；前兩步之間是已登入、2FA 尚未強制的暫時狀態，用紅框標出；同時送出的 GET /account 落在這段時間內，回應帳號頁</title>
+    <defs><marker id="rc-2fa-timeline-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+    <text x="20" y="20" font-size="11" text-anchor="start" fill="currentColor" font-weight="700" style="font-family:var(--font-mono)">POST /login 的處理，時間由左往右</text>
+    <rect x="20" y="36" width="150" height="30" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="95" y="56" font-size="11" text-anchor="middle" fill="currentColor">設定 session userid</text>
+    <rect x="300" y="36" width="130" height="30" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="365" y="56" font-size="11" text-anchor="middle" fill="currentColor">標記需要 2FA</text>
+    <rect x="460" y="36" width="160" height="30" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="540" y="56" font-size="11" text-anchor="middle" fill="currentColor">寄驗證碼、導向輸入頁</text>
+    <path d="M172 51 H296" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#rc-2fa-timeline-ah)"/>
+    <path d="M432 51 H456" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#rc-2fa-timeline-ah)"/>
+    <rect x="176" y="76" width="118" height="44" rx="6" fill="none" stroke="var(--icon-bad)" stroke-width="2"/>
+    <text x="235" y="94" font-size="11" text-anchor="middle" fill="currentColor">已登入</text>
+    <text x="235" y="111" font-size="11" text-anchor="middle" fill="currentColor">2FA 尚未強制</text>
+    <use href="#icon-browser" x="30" y="140" width="36" height="36" style="color:var(--text)"/>
+    <path d="M70 160 H228 V124" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#rc-2fa-timeline-ah)"/>
+    <text x="140" y="152" font-size="11" text-anchor="middle" fill="currentColor" style="font-family:var(--font-mono)">GET /account</text>
+    <use href="#icon-check" x="244" y="146" width="26" height="26" style="color:var(--text)"/>
+    <text x="276" y="164" font-size="11" text-anchor="start" fill="currentColor">回應帳號頁，沒有輸入驗證碼</text>
+    <text x="320" y="206" font-size="11" text-anchor="middle" fill="currentColor">晚一點抵達、落在第二步之後的 GET /account，會被導向輸入驗證碼</text>
+  </svg>
+  <figcaption><span class="fig-num">圖 4.2.4-1</span> 登入處理到一半時，另一個請求用到還沒要求驗證碼的 session</figcaption>
+</figure>
+<p>和依序版本並排比較，兩者的差別在伺服器有沒有檢查，以及檢查依賴的標記何時寫入：</p>
+<figure id="rc-2fa-compare">
+  <svg viewBox="0 0 640 214" role="img" aria-labelledby="rc-2fa-compare-t" style="color:var(--text)">
+    <title id="rc-2fa-compare-t">左邊依序版：POST /login 帳密通過後，不輸入驗證碼直接開 GET /account，伺服器不檢查驗證碼而通過。右邊競態版：伺服器會檢查標記，但在 POST /login 處理中同時送出 GET /account，落在標記寫入之前而通過</title>
+    <defs><marker id="rc-2fa-compare-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+    <text x="160" y="18" font-size="12" text-anchor="middle" fill="currentColor" font-weight="700">依序版（3.1）</text>
+    <text x="480" y="18" font-size="12" text-anchor="middle" fill="currentColor" font-weight="700">競態版</text>
+    <line x1="320" y1="6" x2="320" y2="208" stroke="currentColor" stroke-width="1" opacity="0.3"/>
+    <rect x="60" y="32" width="200" height="28" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="160" y="51" font-size="11" text-anchor="middle" fill="currentColor" style="font-family:var(--font-mono)">POST /login</text>
+    <path d="M160 62 V84" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#rc-2fa-compare-ah)"/>
+    <text x="170" y="78" font-size="11" text-anchor="start" fill="currentColor">處理完、回應之後</text>
+    <rect x="60" y="88" width="200" height="28" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="160" y="107" font-size="11" text-anchor="middle" fill="currentColor" style="font-family:var(--font-mono)">GET /account</text>
+    <path d="M160 118 V140" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#rc-2fa-compare-ah)"/>
+    <rect x="60" y="144" width="200" height="28" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="160" y="163" font-size="11" text-anchor="middle" fill="currentColor">伺服器不檢查驗證碼</text>
+    <text x="160" y="196" font-size="11" text-anchor="middle" fill="currentColor">依序送出就通過</text>
+    <rect x="340" y="32" width="200" height="28" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="440" y="51" font-size="11" text-anchor="middle" fill="currentColor" style="font-family:var(--font-mono)">POST /login</text>
+    <rect x="340" y="88" width="200" height="28" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="440" y="107" font-size="11" text-anchor="middle" fill="currentColor" style="font-family:var(--font-mono)">GET /account</text>
+    <line x1="560" y1="46" x2="560" y2="102" stroke="currentColor" stroke-width="1.4"/>
+    <line x1="552" y1="46" x2="560" y2="46" stroke="currentColor" stroke-width="1.4"/>
+    <line x1="552" y1="102" x2="560" y2="102" stroke="currentColor" stroke-width="1.4"/>
+    <text x="568" y="78" font-size="11" text-anchor="start" fill="currentColor">同時送出</text>
+    <path d="M440 118 V140" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#rc-2fa-compare-ah)"/>
+    <rect x="340" y="144" width="200" height="28" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="440" y="163" font-size="11" text-anchor="middle" fill="currentColor">檢查時標記還沒寫入</text>
+    <text x="480" y="196" font-size="11" text-anchor="middle" fill="currentColor">落在暫時狀態才通過</text>
+  </svg>
+  <figcaption><span class="fig-num">圖 4.2.4-2</span> 依序版的伺服器不檢查驗證碼，競態版有檢查但標記晚了一步寫入</figcaption>
+</figure>
+<p>伺服器內部怎麼安排這些步驟，從外面看不到，只能從同時送出的請求得到什麼結果來推斷。</p>
+
+<h2 id="methodology"><span class="num">4.2.5</span> 偵測競態條件的三階段</h2>
+<p>網站接收請求的每個網址與方法（例如 <code>POST /cart/coupon</code>）稱為端點（endpoint）。網站的端點很多，不可能每個都平行送一遍。PortSwigger Research 的<a href="https://portswigger.net/research/smashing-the-state-machine">白皮書</a>把找競態條件的過程分成三個階段：預測（predict）、探測（probe）、證明（prove），每個階段各有要判斷的事：</p>
+<figure id="rc-ppp">
+  <svg viewBox="0 0 640 196" role="img" aria-labelledby="rc-ppp-t" style="color:var(--text)">
+    <title id="rc-ppp-t">預測、探測、證明三個階段依序進行。預測判斷是否碰到安全相關功能、兩個請求是否會改同一筆記錄；探測判斷平行處理的結果與對照組是否不同；證明判斷拿掉多餘請求後是否仍重現、業務狀態是否改變</title>
+    <defs><marker id="rc-ppp-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+    <rect x="20" y="20" width="170" height="40" rx="8" fill="var(--surface)" stroke="currentColor" stroke-width="1.4"/>
+    <text x="105" y="45" font-size="12" text-anchor="middle" fill="currentColor" font-weight="700">預測 predict</text>
+    <rect x="235" y="20" width="170" height="40" rx="8" fill="var(--surface)" stroke="currentColor" stroke-width="1.4"/>
+    <text x="320" y="45" font-size="12" text-anchor="middle" fill="currentColor" font-weight="700">探測 probe</text>
+    <rect x="450" y="20" width="170" height="40" rx="8" fill="var(--surface)" stroke="currentColor" stroke-width="1.4"/>
+    <text x="535" y="45" font-size="12" text-anchor="middle" fill="currentColor" font-weight="700">證明 prove</text>
+    <path d="M192 40 H231" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#rc-ppp-ah)"/>
+    <path d="M407 40 H446" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#rc-ppp-ah)"/>
+    <rect x="20" y="76" width="170" height="104" rx="6" fill="none" stroke="currentColor" stroke-width="1" opacity="0.5"/>
+    <text x="105" y="102" font-size="11" text-anchor="middle" fill="currentColor">碰到安全相關功能？</text>
+    <text x="105" y="122" font-size="11" text-anchor="middle" fill="currentColor">（登入、付款、權限）</text>
+    <text x="105" y="150" font-size="11" text-anchor="middle" fill="currentColor">兩個請求會改到</text>
+    <text x="105" y="168" font-size="11" text-anchor="middle" fill="currentColor">同一筆記錄？</text>
+    <rect x="235" y="76" width="170" height="104" rx="6" fill="none" stroke="currentColor" stroke-width="1" opacity="0.5"/>
+    <text x="320" y="102" font-size="11" text-anchor="middle" fill="currentColor">平行處理的結果</text>
+    <text x="320" y="122" font-size="11" text-anchor="middle" fill="currentColor">和對照組不同？</text>
+    <text x="320" y="150" font-size="11" text-anchor="middle" fill="currentColor">（回應、之後寄出的信、</text>
+    <text x="320" y="168" font-size="11" text-anchor="middle" fill="currentColor">之後頁面的行為）</text>
+    <rect x="450" y="76" width="170" height="104" rx="6" fill="none" stroke="currentColor" stroke-width="1" opacity="0.5"/>
+    <text x="535" y="102" font-size="11" text-anchor="middle" fill="currentColor">拿掉多餘的請求</text>
+    <text x="535" y="122" font-size="11" text-anchor="middle" fill="currentColor">後仍重現？</text>
+    <text x="535" y="150" font-size="11" text-anchor="middle" fill="currentColor">業務狀態真的改變？</text>
+    <text x="535" y="168" font-size="11" text-anchor="middle" fill="currentColor">（折扣、餘額、訂單）</text>
+  </svg>
+  <figcaption><span class="fig-num">圖 4.2.5-1</span> 三個階段與各階段要判斷的事</figcaption>
+</figure>
+<p>預測階段用兩個條件縮小範圍。第一，這個端點是否碰到安全相關的功能，例如登入、付款、權限。第二，兩個以上的請求是否會改到同一筆記錄，這是碰撞的前提。密碼重設可以有兩種實作，碰撞的可能完全不同：</p>
+<figure id="rc-collision-potential">
+  <svg viewBox="0 0 640 250" role="img" aria-labelledby="rc-collision-potential-t" style="color:var(--text)">
+    <title id="rc-collision-potential-t">上排：重設 alice 與重設 bob 兩個請求各自寫入 users 表中自己那一列的 token，不會碰撞。下排：兩個請求帶同一個 session，都寫入同一筆 session 記錄的 userid 與 token 欄位，最後內容未定</title>
+    <defs><marker id="rc-collision-potential-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+    <text x="20" y="18" font-size="11" text-anchor="start" fill="currentColor" font-weight="700">token 存在各使用者的記錄</text>
+    <rect x="20" y="30" width="170" height="26" rx="13" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="105" y="47" font-size="11" text-anchor="middle" fill="currentColor">重設 alice 的密碼</text>
+    <rect x="20" y="70" width="170" height="26" rx="13" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="105" y="87" font-size="11" text-anchor="middle" fill="currentColor">重設 bob 的密碼</text>
+    <rect x="320" y="28" width="220" height="70" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="330" y="45" font-size="11" text-anchor="start" fill="currentColor" font-weight="700" style="font-family:var(--font-mono)">users</text>
+    <text x="330" y="66" font-size="11" text-anchor="start" fill="currentColor" style="font-family:var(--font-mono)">alice │ token = 5e81c0d7…</text>
+    <text x="330" y="88" font-size="11" text-anchor="start" fill="currentColor" style="font-family:var(--font-mono)">bob   │ token = b42f9a63…</text>
+    <path d="M192 43 H316 V62" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#rc-collision-potential-ah)"/>
+    <path d="M192 83 H316" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#rc-collision-potential-ah)"/>
+    <use href="#icon-check" x="556" y="50" width="26" height="26" style="color:var(--text)"/>
+    <text x="588" y="68" font-size="11" text-anchor="start" fill="currentColor">各寫各的</text>
+    <line x1="20" y1="118" x2="620" y2="118" stroke="currentColor" stroke-width="1" opacity="0.3"/>
+    <text x="20" y="140" font-size="11" text-anchor="start" fill="currentColor" font-weight="700">userid 與 token 存在同一個 session</text>
+    <rect x="20" y="152" width="170" height="26" rx="13" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="105" y="169" font-size="11" text-anchor="middle" fill="currentColor">重設 alice（session X）</text>
+    <rect x="20" y="192" width="170" height="26" rx="13" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="105" y="209" font-size="11" text-anchor="middle" fill="currentColor">重設 bob（session X）</text>
+    <rect x="320" y="160" width="220" height="50" rx="6" fill="var(--surface)" stroke="var(--icon-bad)" stroke-width="2"/>
+    <text x="330" y="178" font-size="11" text-anchor="start" fill="currentColor" font-weight="700" style="font-family:var(--font-mono)">session X</text>
+    <text x="330" y="199" font-size="11" text-anchor="start" fill="currentColor" style="font-family:var(--font-mono)">userid = ?  token = ?</text>
+    <path d="M192 165 H316 V178" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#rc-collision-potential-ah)"/>
+    <path d="M192 205 H316 V194" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#rc-collision-potential-ah)"/>
+    <use href="#icon-warning" x="556" y="172" width="26" height="26" style="color:var(--text)"/>
+    <text x="588" y="190" font-size="11" text-anchor="start" fill="currentColor">內容未定</text>
+  </svg>
+  <figcaption><span class="fig-num">圖 4.2.5-2</span> 兩個請求寫不同記錄時不會碰撞，寫同一筆 session 記錄時會</figcaption>
+</figure>
+<p>上排的 token 存在各使用者自己的那一列，同時替 alice 與 bob 重設，兩個請求寫的是不同列。下排的網站把要重設的 userid 與 token 存在 session，同一個 session 送出的兩個重設請求寫的是同一筆記錄，最後留下誰的值取決於誰後寫入。</p>
+<p>探測階段的對照組是依序處理時的行為：同一組請求一個接一個處理時，網站怎麼回應、之後的狀態如何。同一組請求平行處理時，回應有任何不同，或之後才出現的效果不同（例如寄出的信內容不同、之後頁面的行為改變），都是這個端點有暫時狀態的線索。兩次處理要從同樣的起始狀態開始，例如同一張購物車、都還沒套用過 SPRING10，否則差異可能來自起始狀態。以 20 個套用 SPRING10 的請求為例：</p>
+<div class="tbl-wrap"><table id="rc-probe-compare">
+<caption><span class="tbl-num">表 4.2.5-1</span> 優惠碼端點依序處理與平行處理的比較</caption>
+<thead><tr><th>處理方式</th><th>回應</th><th>購物車</th></tr></thead>
+<tbody>
+<tr><td>依序處理（對照組）</td><td>1 個「已套用」，19 個「已經用過了」</td><td>SPRING10 折一次</td></tr>
+<tr><td>平行處理</td><td>例如 3 個「已套用」，17 個「已經用過了」</td><td>要打開購物車，看 SPRING10 實際折了幾次</td></tr>
+</tbody>
+</table></div>
+<p>證明階段要弄清楚發生了什麼：拿掉多餘的請求，確認剩下的幾個仍能重現同樣的結果；同一個暫時狀態可能被不同的請求利用，各自的影響要逐一確認。判斷依據是業務狀態（折扣、餘額、訂單）：上表平行處理時回了 3 個「已套用」，購物車也可能只折了一次；每次平行處理的結果都可能不同，購物車實際折了幾次才是證據。</p>
+
+<h2 id="multi-endpoint"><span class="num">4.2.6</span> 跨端點的競態</h2>
+<p>競態也可能發生在兩個不同的端點之間：兩個請求送到不同的地方，卻改到同一筆資料。<a href="../business-logic/index.html#skipped-step">Business Logic Vulnerabilities</a> 跳過付款的例子是依序版：alice 先正常付款買一張票，記下確認訂單的請求 <code>GET /cart/order-confirmation?confirmed=true</code>；之後把貴的票加進購物車，不付款直接重送這個確認請求，確認頁不核對付款，訂單就完成了。網站確認訂單時若核對付款，這個做法就失效。</p>
+<p>如果網站有核對付款，而且付款驗證與訂單確認在同一個請求裡完成，結帳請求 <code>POST /cart/checkout</code> 先檢查票券金夠不夠付購物車的總額，夠就扣款，接著把購物車確認成訂單。訂單在這個請求裡依序經過三個狀態：</p>
+<figure id="rc-order-states">
+  <svg viewBox="0 0 640 206" role="img" aria-labelledby="rc-order-states-t" style="color:var(--text)">
+    <title id="rc-order-states-t">訂單狀態依序是購物車待結帳、付款已驗證、購物車已確認；POST /cart/checkout 讓購物車從待結帳進到付款已驗證，再確認；付款已驗證到已確認之間用紅框標出 race window，加票的 POST /cart 落進這段時間</title>
+    <defs><marker id="rc-order-states-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+    <text x="320" y="18" font-size="11" text-anchor="middle" fill="currentColor" font-weight="700" style="font-family:var(--font-mono)">POST /cart/checkout 的處理</text>
+    <rect x="20" y="40" width="140" height="40" rx="8" fill="var(--surface)" stroke="currentColor" stroke-width="1.4"/>
+    <text x="90" y="65" font-size="12" text-anchor="middle" fill="currentColor">購物車待結帳</text>
+    <rect x="250" y="40" width="140" height="40" rx="8" fill="var(--surface)" stroke="currentColor" stroke-width="1.4"/>
+    <text x="320" y="65" font-size="12" text-anchor="middle" fill="currentColor">付款已驗證</text>
+    <rect x="480" y="40" width="140" height="40" rx="8" fill="var(--surface)" stroke="currentColor" stroke-width="1.4"/>
+    <text x="550" y="65" font-size="12" text-anchor="middle" fill="currentColor">購物車已確認</text>
+    <path d="M162 60 H246" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#rc-order-states-ah)"/>
+    <text x="204" y="100" font-size="11" text-anchor="middle" fill="currentColor">驗證、扣款</text>
+    <path d="M392 60 H476" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#rc-order-states-ah)"/>
+    <text x="450" y="104" font-size="11" text-anchor="middle" fill="currentColor">確認成訂單</text>
+    <rect x="384" y="28" width="100" height="60" rx="6" fill="none" stroke="var(--icon-bad)" stroke-width="2"/>
+    <text x="434" y="42" font-size="11" text-anchor="middle" fill="currentColor" font-weight="700">race window</text>
+    <use href="#icon-cart" x="320" y="146" width="32" height="32" style="color:var(--text)"/>
+    <path d="M356 164 H404 V92" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#rc-order-states-ah)"/>
+    <text x="442" y="160" font-size="11" text-anchor="start" fill="currentColor" style="font-family:var(--font-mono)">POST /cart</text>
+    <text x="442" y="178" font-size="11" text-anchor="start" fill="currentColor">再加一張票</text>
+  </svg>
+  <figcaption><span class="fig-num">圖 4.2.6-1</span> 付款驗證通過到訂單確認之間，購物車仍可被另一個請求修改</figcaption>
+</figure>
+<p>付款已驗證到購物車確認之間，購物車還能改。另一個請求在這段時間把票加進購物車，確認時購物車就多了沒付錢的票。</p>
+<p>alice 的票券金是 NT$1,000。她的購物車先放兩張光影插畫展全票，共 NT$700，付得起。她同時送出兩個請求：一個結帳，一個再加入一張獨立樂團跨年演出全票（NT$1,500）。先加這張票再結帳，總額 NT$2,200，結帳會回票券金不足。</p>
+<div class="rr"><div class="rr-pt">結帳</div><div class="rr-frame"><div class="rr-pane rr-req"><div class="rr-ph">Request</div><pre data-lang="http"><code><span class="ln"><span class="tok-method">POST</span> <span class="tok-path">/cart/checkout</span> <span class="tok-keyword">HTTP/1.1</span></span><span class="ln"><span class="tok-header">Host:</span> <span class="tok-host">tickets.example.com</span></span><span class="ln"><span class="tok-header">Cookie:</span> <span class="tok-attr">session</span>=<span class="tok-value">a1b2…</span></span></code></pre></div><div class="rr-pane rr-res"><div class="rr-ph">Response</div><pre data-lang="http"><code><span class="ln"><span class="tok-keyword">HTTP/1.1</span> <span class="tok-status">302</span> Found</span><span class="ln"><span class="tok-header">Location:</span> <span class="tok-path">/cart/order-confirmation</span>?<span class="tok-param">orderId</span>=<span class="tok-value">1008</span></span></code></pre></div></div></div>
+<div class="rr rr-alt rr-solo"><div class="rr-pt">同時送出的加入購物車</div><div class="rr-frame"><div class="rr-pane rr-req"><div class="rr-ph">Request</div><pre data-lang="http"><code><span class="ln"><span class="tok-method">POST</span> <span class="tok-path">/cart</span> <span class="tok-keyword">HTTP/1.1</span></span><span class="ln"><span class="tok-header">Host:</span> <span class="tok-host">tickets.example.com</span></span><span class="ln"><span class="tok-header">Cookie:</span> <span class="tok-attr">session</span>=<span class="tok-value">a1b2…</span></span><span class="ln"><span class="tok-header">Content-Type:</span> application/x-www-form-urlencoded</span><span class="ln"></span><span class="ln"><span class="tok-param">eventId</span>=<span class="tok-value">4</span>&amp;<span class="tok-param">ticket</span>=<span class="tok-value">full</span>&amp;<span class="tok-param">quantity</span>=<span class="tok-value">1</span></span></code></pre></div></div></div>
+<p>兩個請求在伺服器上的時間關係如下：</p>
+<figure id="rc-multi-timeline">
+  <svg viewBox="0 0 640 236" role="img" aria-labelledby="rc-multi-timeline-t" style="color:var(--text)">
+    <title id="rc-multi-timeline-t">上排是結帳請求：驗證購物車總額 NT$700、扣款 NT$700、把購物車確認成訂單；扣款與確認之間是一段空白，用紅框標出 race window。下排是加票請求，落在這段 race window 內，把 1 張跨年演出全票（NT$1,500）加進購物車。最下方的購物車在加票前是 2 張（NT$700），加票後是 3 張（NT$2,200）。結果只付 NT$700，訂單有 3 張票（NT$2,200）</title>
+    <defs><marker id="rc-multi-timeline-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+    <text x="20" y="44" font-size="11" text-anchor="start" fill="currentColor" font-weight="700">結帳</text>
+    <rect x="80" y="28" width="112" height="26" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="136" y="45" font-size="11" text-anchor="middle" fill="currentColor">驗證：總額 NT$ 700</text>
+    <rect x="198" y="28" width="84" height="26" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="240" y="45" font-size="11" text-anchor="middle" fill="currentColor">扣款 NT$ 700</text>
+    <rect x="516" y="28" width="104" height="26" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="568" y="45" font-size="11" text-anchor="middle" fill="currentColor">確認購物車成訂單</text>
+    <rect x="288" y="22" width="222" height="96" rx="6" fill="none" stroke="var(--icon-bad)" stroke-width="2"/>
+    <text x="399" y="45" font-size="11" text-anchor="middle" fill="currentColor" font-weight="700">race window</text>
+    <text x="20" y="104" font-size="11" text-anchor="start" fill="currentColor" font-weight="700">加票</text>
+    <rect x="296" y="88" width="206" height="26" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="399" y="105" font-size="11" text-anchor="middle" fill="currentColor">加 1 張跨年演出全票（NT$ 1,500）</text>
+    <text x="20" y="160" font-size="11" text-anchor="start" fill="currentColor" font-weight="700">購物車</text>
+    <rect x="80" y="144" width="202" height="26" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="181" y="161" font-size="11" text-anchor="middle" fill="currentColor">光影插畫展全票 2 張（NT$ 700）</text>
+    <rect x="296" y="144" width="324" height="26" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="458" y="161" font-size="11" text-anchor="middle" fill="currentColor">3 張（NT$ 2,200）</text>
+    <path d="M399 116 V140" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#rc-multi-timeline-ah)"/>
+    <path d="M80 196 H600" fill="none" stroke="currentColor" stroke-width="1.2" marker-end="url(#rc-multi-timeline-ah)"/>
+    <text x="610" y="200" font-size="11" text-anchor="start" fill="currentColor">時間</text>
+    <text x="320" y="224" font-size="11" text-anchor="middle" fill="currentColor">只付 NT$ 700，訂單有 3 張票（NT$ 2,200）</text>
+  </svg>
+  <figcaption><span class="fig-num">圖 4.2.6-2</span> 加票請求落在扣款之後、確認之前，訂單的票數多於已付款的票數</figcaption>
+</figure>
+<p>確認頁核對過付款狀態，顯示訂單已付款；明細有三張票，票券金只扣了 NT$700，餘額 NT$300：</p>
+<figure id="rc-verified-shot" class="shot">
+  <img src="../../assets/shots/race-conditions/race6-verified.png?v=20bb63d0" alt="訂單已確認，訂單編號 1008，付款狀態已付款；明細為光影插畫展全票 2 張 NT$ 700、獨立樂團跨年演出全票 1 張 NT$ 1,500，票數 3 張，票券金扣款 NT$ 700，票券金餘額 NT$ 300" width="593" height="396">
+  <figcaption><span class="fig-num">圖 4.2.6-3</span> 訂單有三張票，票券金只扣了兩張票的 NT$700</figcaption>
+</figure>
+<p>兩個版本的結果相同：alice 少付了錢。</p>
+
+<h2 id="align-windows"><span class="num">4.2.7</span> 對齊 race window</h2>
+<p>跨端點的攻擊常遇到 race window 對不齊：即使用 single-packet attack 讓兩個請求同時抵達，它們真正被處理的時間仍可能錯開。原因可分為兩類。一是網路架構造成的延遲：很多網站在網站程式前面放一台 <a href="../../web-http/web-server/index.html">reverse proxy</a>（先收請求、再轉給網站程式的伺服器），它把請求轉給網站程式時，有時要新開一條連線；兩者之間用的 HTTP 版本也會影響延遲的長短。二是每個端點本身的處理時間不同。以上一小節的例子來說，結帳要先查票券金、扣款，加票很快就處理完：</p>
+<figure id="rc-window-misalign">
+  <svg viewBox="0 0 640 236" role="img" aria-labelledby="rc-window-misalign-t" style="color:var(--text)">
+    <title id="rc-window-misalign-t">上半：結帳與加票同時開始處理，加票很快完成，在結帳的 race window 開始之前就結束，兩者錯開，加的票在驗證之前就進了購物車。下半：加票的處理時間被補齊到落在結帳的 race window 內，兩者重疊</title>
+    <text x="20" y="18" font-size="11" text-anchor="start" fill="currentColor" font-weight="700">錯開：加票太快</text>
+    <text x="20" y="48" font-size="11" text-anchor="start" fill="currentColor">結帳</text>
+    <rect x="80" y="34" width="250" height="20" rx="4" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="205" y="48" font-size="11" text-anchor="middle" fill="currentColor">查票券金、驗證、扣款</text>
+    <rect x="330" y="34" width="110" height="20" rx="4" fill="none" stroke="var(--icon-bad)" stroke-width="2"/>
+    <text x="385" y="48" font-size="11" text-anchor="middle" fill="currentColor">race window</text>
+    <rect x="440" y="34" width="90" height="20" rx="4" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="485" y="48" font-size="11" text-anchor="middle" fill="currentColor">確認</text>
+    <text x="20" y="80" font-size="11" text-anchor="start" fill="currentColor">加票</text>
+    <rect x="80" y="66" width="70" height="20" rx="4" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="115" y="80" font-size="11" text-anchor="middle" fill="currentColor">加 1 張</text>
+    <text x="170" y="80" font-size="11" text-anchor="start" fill="currentColor">驗證前就加進去，驗證時總額 NT$ 2,200，票券金不足</text>
+    <line x1="20" y1="110" x2="620" y2="110" stroke="currentColor" stroke-width="1" opacity="0.3"/>
+    <text x="20" y="132" font-size="11" text-anchor="start" fill="currentColor" font-weight="700">重疊：加票被延後到窗口內</text>
+    <text x="20" y="162" font-size="11" text-anchor="start" fill="currentColor">結帳</text>
+    <rect x="80" y="148" width="250" height="20" rx="4" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="205" y="162" font-size="11" text-anchor="middle" fill="currentColor">查票券金、驗證、扣款</text>
+    <rect x="330" y="148" width="110" height="20" rx="4" fill="none" stroke="var(--icon-bad)" stroke-width="2"/>
+    <text x="385" y="162" font-size="11" text-anchor="middle" fill="currentColor">race window</text>
+    <rect x="440" y="148" width="90" height="20" rx="4" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="485" y="162" font-size="11" text-anchor="middle" fill="currentColor">確認</text>
+    <text x="20" y="194" font-size="11" text-anchor="start" fill="currentColor">加票</text>
+    <rect x="80" y="180" width="270" height="20" rx="4" fill="var(--surface)" stroke="currentColor" stroke-width="1.2" opacity="0.5"/>
+    <text x="215" y="194" font-size="11" text-anchor="middle" fill="currentColor">延後</text>
+    <rect x="350" y="180" width="70" height="20" rx="4" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="385" y="194" font-size="11" text-anchor="middle" fill="currentColor">加 1 張</text>
+    <text x="320" y="226" font-size="11" text-anchor="middle" fill="currentColor">加票落在驗證之後、確認之前，訂單多了一張沒付錢的票</text>
+  </svg>
+  <figcaption><span class="fig-num">圖 4.2.7-1</span> 兩個端點的處理時間不同時，加票要被延後才會落進結帳的 race window</figcaption>
+</figure>
+<p><strong>連線預熱</strong>（connection warming）用來分辨這兩類延遲。用同一條連線依序送出幾個請求、比較處理時間時，第一個請求常常特別慢，因為它要等 reverse proxy 和網站程式之間的連線建立好。在主要的請求之前先送一個無關緊要的請求（例如活動列表頁的 <code>GET /events</code>），建立連線的時間就由它承擔。預熱之後，後面各請求的處理時間若落在很短的區間，原本的延遲來自連線，可以不管：平行送出時，各請求等的是同一段連線延遲，彼此的時間差不變，race window 不會因此錯開。若處理時間仍然差很多，延遲來自端點本身的處理，就要另外調整。</p>
+<figure id="rc-warming">
+  <svg viewBox="0 0 640 220" role="img" aria-labelledby="rc-warming-t" style="color:var(--text)">
+    <title id="rc-warming-t">左邊預熱前：同一條連線上的第一個請求多了建立連線的時間，特別慢，後兩個較短。右邊預熱後：先送 GET /events，建立連線的時間由它承擔，三個請求的處理時間都短而接近。下方說明建立連線的時間只落在連線上的第一個請求；預熱後三個請求的處理時間接近，race window 不會錯開</title>
+    <text x="160" y="18" font-size="12" text-anchor="middle" fill="currentColor" font-weight="700">預熱前</text>
+    <text x="480" y="18" font-size="12" text-anchor="middle" fill="currentColor" font-weight="700">預熱後</text>
+    <line x1="320" y1="6" x2="320" y2="150" stroke="currentColor" stroke-width="1" opacity="0.3"/>
+    <text x="20" y="48" font-size="11" text-anchor="start" fill="currentColor">請求 1</text>
+    <rect x="90" y="34" width="130" height="20" rx="4" fill="currentColor" opacity="0.18"/>
+    <text x="155" y="48" font-size="11" text-anchor="middle" fill="currentColor">建立連線</text>
+    <rect x="220" y="34" width="50" height="20" rx="4" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="245" y="48" font-size="11" text-anchor="middle" fill="currentColor">處理</text>
+    <text x="20" y="80" font-size="11" text-anchor="start" fill="currentColor">請求 2</text>
+    <rect x="90" y="66" width="56" height="20" rx="4" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="118" y="80" font-size="11" text-anchor="middle" fill="currentColor">處理</text>
+    <text x="20" y="112" font-size="11" text-anchor="start" fill="currentColor">請求 3</text>
+    <rect x="90" y="98" width="48" height="20" rx="4" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="114" y="112" font-size="11" text-anchor="middle" fill="currentColor">處理</text>
+    <text x="340" y="48" font-size="11" text-anchor="start" fill="currentColor" style="font-family:var(--font-mono)">GET /events</text>
+    <rect x="430" y="34" width="130" height="20" rx="4" fill="currentColor" opacity="0.18"/>
+    <text x="495" y="48" font-size="11" text-anchor="middle" fill="currentColor">建立連線</text>
+    <text x="340" y="80" font-size="11" text-anchor="start" fill="currentColor">請求 1</text>
+    <rect x="430" y="66" width="50" height="20" rx="4" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="455" y="80" font-size="11" text-anchor="middle" fill="currentColor">處理</text>
+    <text x="340" y="112" font-size="11" text-anchor="start" fill="currentColor">請求 2</text>
+    <rect x="430" y="98" width="52" height="20" rx="4" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="456" y="112" font-size="11" text-anchor="middle" fill="currentColor">處理</text>
+    <text x="340" y="144" font-size="11" text-anchor="start" fill="currentColor">請求 3</text>
+    <rect x="430" y="130" width="48" height="20" rx="4" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="454" y="144" font-size="11" text-anchor="middle" fill="currentColor">處理</text>
+    <rect x="20" y="166" width="600" height="46" rx="6" fill="none" stroke="currentColor" stroke-width="1" opacity="0.5"/>
+    <rect x="32" y="176" width="26" height="12" rx="3" fill="currentColor" opacity="0.18"/>
+    <text x="66" y="186" font-size="11" text-anchor="start" fill="currentColor">建立連線：只落在連線上的第一個請求，預熱後由 GET /events 承擔</text>
+    <rect x="32" y="194" width="26" height="12" rx="3" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="66" y="204" font-size="11" text-anchor="start" fill="currentColor">端點的處理時間：預熱後三個請求接近，race window 不會錯開</text>
+  </svg>
+  <figcaption><span class="fig-num">圖 4.2.7-2</span> 預熱之後建立連線的時間由無關的請求承擔，其餘請求的處理時間接近</figcaption>
+</figure>
+<p>預熱無效時還有兩種做法。第一種是在送出的那一端加延遲，讓處理時間長的請求先送、短的晚一點送。這樣請求會分散在多個 TCP 封包裡，用不了 single-packet attack，每個封包又各自受網路抖動影響；在抖動大的目標上，延遲設多少都不可靠：</p>
+<figure id="rc-client-delay">
+  <svg viewBox="0 0 640 196" role="img" aria-labelledby="rc-client-delay-t" style="color:var(--text)">
+    <title id="rc-client-delay-t">送出端先送結帳的封包，等一段延遲再送加票的封包；兩個封包各自經過網路抖動，抵達伺服器的時間落在一個範圍內，間隔不再等於設定的延遲</title>
+    <defs><marker id="rc-client-delay-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+    <text x="20" y="20" font-size="11" text-anchor="start" fill="currentColor" font-weight="700">送出端</text>
+    <text x="400" y="20" font-size="11" text-anchor="start" fill="currentColor" font-weight="700">伺服器的抵達時間</text>
+    <rect x="20" y="40" width="80" height="22" rx="4" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="60" y="55" font-size="11" text-anchor="middle" fill="currentColor">結帳封包</text>
+    <rect x="120" y="96" width="80" height="22" rx="4" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="160" y="111" font-size="11" text-anchor="middle" fill="currentColor">加票封包</text>
+    <line x1="60" y1="134" x2="160" y2="134" stroke="currentColor" stroke-width="1.2"/>
+    <line x1="60" y1="128" x2="60" y2="140" stroke="currentColor" stroke-width="1.2"/>
+    <line x1="160" y1="128" x2="160" y2="140" stroke="currentColor" stroke-width="1.2"/>
+    <text x="110" y="156" font-size="11" text-anchor="middle" fill="currentColor">設定的延遲</text>
+    <path d="M102 51 H396" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#rc-client-delay-ah)"/>
+    <path d="M202 107 H436" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#rc-client-delay-ah)"/>
+    <text x="300" y="44" font-size="11" text-anchor="middle" fill="currentColor">網路抖動</text>
+    <text x="320" y="100" font-size="11" text-anchor="middle" fill="currentColor">網路抖動</text>
+    <rect x="400" y="40" width="120" height="22" rx="4" fill="currentColor" opacity="0.15"/>
+    <text x="460" y="55" font-size="11" text-anchor="middle" fill="currentColor">可能落在這段</text>
+    <rect x="440" y="96" width="150" height="22" rx="4" fill="currentColor" opacity="0.15"/>
+    <text x="515" y="111" font-size="11" text-anchor="middle" fill="currentColor">可能落在這段</text>
+    <text x="320" y="184" font-size="11" text-anchor="middle" fill="currentColor">兩個封包各自受抖動影響，抵達的間隔不等於設定的延遲</text>
+  </svg>
+  <figcaption><span class="fig-num">圖 4.2.7-3</span> 送出端加延遲時請求分在不同封包，抵達時間各自受抖動影響</figcaption>
+</figure>
+<p>第二種利用網站的速率或資源限制。有些網站在請求來得太快時，不直接拒絕，而是延後處理。先送出大量無用的請求觸發這個限制，伺服器端就會產生延遲。延遲在伺服器內產生，要對齊的兩個請求仍能用 single-packet attack 放在同一個封包裡送出，不必為了錯開時間拆成多個封包。延後哪個請求、延後多久由網站的限制決定；延後的結果剛好讓加票落進結帳的 race window 時，這個做法才成立：</p>
+<figure id="rc-rate-delay">
+  <svg viewBox="0 0 640 220" role="img" aria-labelledby="rc-rate-delay-t" style="color:var(--text)">
+    <title id="rc-rate-delay-t">送出端先送大量無用的請求觸發伺服器的速率限制，再用一個封包送出結帳與加票；伺服器受限制影響，延後處理這兩個請求，延後的長短由網站的限制決定；延後的結果讓加票落進結帳的 race window 時，兩者重疊</title>
+    <defs><marker id="rc-rate-delay-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+    <text x="20" y="20" font-size="11" text-anchor="start" fill="currentColor" font-weight="700">送出端</text>
+    <rect x="20" y="32" width="14" height="14" rx="2" fill="currentColor" opacity="0.3"/>
+    <rect x="38" y="32" width="14" height="14" rx="2" fill="currentColor" opacity="0.3"/>
+    <rect x="56" y="32" width="14" height="14" rx="2" fill="currentColor" opacity="0.3"/>
+    <rect x="74" y="32" width="14" height="14" rx="2" fill="currentColor" opacity="0.3"/>
+    <rect x="92" y="32" width="14" height="14" rx="2" fill="currentColor" opacity="0.3"/>
+    <rect x="110" y="32" width="14" height="14" rx="2" fill="currentColor" opacity="0.3"/>
+    <rect x="128" y="32" width="14" height="14" rx="2" fill="currentColor" opacity="0.3"/>
+    <rect x="146" y="32" width="14" height="14" rx="2" fill="currentColor" opacity="0.3"/>
+    <text x="90" y="64" font-size="11" text-anchor="middle" fill="currentColor">大量無用的請求</text>
+    <rect x="20" y="84" width="140" height="44" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.4"/>
+    <text x="90" y="102" font-size="11" text-anchor="middle" fill="currentColor">一個封包：</text>
+    <text x="90" y="119" font-size="11" text-anchor="middle" fill="currentColor">結帳＋加票</text>
+    <path d="M162 40 H226" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#rc-rate-delay-ah)"/>
+    <path d="M162 106 H226" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#rc-rate-delay-ah)"/>
+    <rect x="232" y="26" width="120" height="30" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="292" y="45" font-size="11" text-anchor="middle" fill="currentColor">觸發速率限制</text>
+    <text x="370" y="20" font-size="11" text-anchor="start" fill="currentColor" font-weight="700">伺服器的處理</text>
+    <text x="236" y="102" font-size="11" text-anchor="start" fill="currentColor">結帳</text>
+    <rect x="280" y="88" width="50" height="20" rx="4" fill="currentColor" opacity="0.15"/>
+    <rect x="330" y="88" width="100" height="20" rx="4" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="380" y="102" font-size="11" text-anchor="middle" fill="currentColor">驗證、扣款</text>
+    <rect x="430" y="88" width="100" height="20" rx="4" fill="none" stroke="var(--icon-bad)" stroke-width="2"/>
+    <text x="480" y="102" font-size="11" text-anchor="middle" fill="currentColor">race window</text>
+    <rect x="530" y="88" width="70" height="20" rx="4" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="565" y="102" font-size="11" text-anchor="middle" fill="currentColor">確認</text>
+    <text x="236" y="146" font-size="11" text-anchor="start" fill="currentColor">加票</text>
+    <rect x="280" y="132" width="170" height="20" rx="4" fill="currentColor" opacity="0.15"/>
+    <rect x="450" y="132" width="60" height="20" rx="4" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="480" y="146" font-size="11" text-anchor="middle" fill="currentColor">加 1 張</text>
+    <rect x="236" y="166" width="26" height="12" rx="3" fill="currentColor" opacity="0.15"/>
+    <text x="270" y="176" font-size="11" text-anchor="start" fill="currentColor">限制造成的延後，長短由網站的限制決定</text>
+    <text x="320" y="204" font-size="11" text-anchor="middle" fill="currentColor">延遲由伺服器產生，兩個請求仍在同一個封包裡抵達</text>
+  </svg>
+  <figcaption><span class="fig-num">圖 4.2.7-4</span> 伺服器因速率限制延後處理，延後合適時加票落進 race window</figcaption>
+</figure>
+<aside class="practice" aria-label="Lab 練習">
+<p>PortSwigger Academy 的對應練習（主題頁 <a href="https://portswigger.net/web-security/race-conditions">Race conditions</a>）：</p>
+<ul>
+  <li><a href="https://portswigger.net/web-security/race-conditions/lab-race-conditions-multi-endpoint">Multi-endpoint race conditions</a>：對應跨端點的結帳與加票例子：Lab 的結帳 <code>POST /cart/checkout</code> 在同一個請求內驗證餘額並確認訂單，和正文的結帳相同，加入購物車是 <code>POST /cart</code>。要觀察連線預熱前後各請求的處理時間，判斷延遲來自連線還是端點，以及最後訂單裡的商品是否多於付款時購物車裡的。</li>
+</ul>
+</aside>
+
+<h2 id="single-endpoint"><span class="num">4.2.8</span> 同一個端點的競態</h2>
+<p>同一個端點也會碰撞：平行送出幾個帶不同值的請求到同一個端點。<a href="#methodology">偵測競態條件的三階段</a>裡的第二種密碼重設實作就是一例。如果網站的密碼重設 <code>POST /forgot-password</code> 把 userid 與 reset token 存在 session，每個請求先把 userid 寫進 session，再產生 token 寫進 session，並把 token 寄到該帳號的信箱。假設網站讓同一個 session 的多個請求同時處理，alice 用同一個 session 同時送出兩個重設請求，一個帶 alice、一個帶 bob。兩者交錯的順序剛好如下圖時，session 最後是 bob 的 userid 配上寄到 alice 信箱的 token：</p>
+<figure id="rc-reset-session">
+  <svg viewBox="0 0 640 262" role="img" aria-labelledby="rc-reset-session-t" style="color:var(--text)">
+    <title id="rc-reset-session-t">時間由上往下：請求 A 寫入 userid alice，請求 B 寫入 userid bob，B 寫入 token B 並寄給 bob，A 寫入 token A 並寄給 alice；右欄是每一步之後 session 的內容，最後是 userid bob 配 token A，而 token A 在 alice 的信箱</title>
+    <text x="110" y="20" font-size="11" text-anchor="middle" fill="currentColor" font-weight="700">請求 A（alice）</text>
+    <text x="290" y="20" font-size="11" text-anchor="middle" fill="currentColor" font-weight="700">請求 B（bob）</text>
+    <text x="520" y="20" font-size="11" text-anchor="middle" fill="currentColor" font-weight="700">session 的內容</text>
+    <rect x="30" y="34" width="160" height="28" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="110" y="53" font-size="11" text-anchor="middle" fill="currentColor">寫入 userid = alice</text>
+    <text x="430" y="53" font-size="11" text-anchor="start" fill="currentColor" style="font-family:var(--font-mono)">userid=alice  token=—</text>
+    <rect x="210" y="78" width="160" height="28" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="290" y="97" font-size="11" text-anchor="middle" fill="currentColor">寫入 userid = bob</text>
+    <text x="430" y="97" font-size="11" text-anchor="start" fill="currentColor" style="font-family:var(--font-mono)">userid=bob    token=—</text>
+    <rect x="210" y="122" width="160" height="28" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="290" y="141" font-size="11" text-anchor="middle" fill="currentColor">寫入 token B，寄給 bob</text>
+    <text x="430" y="141" font-size="11" text-anchor="start" fill="currentColor" style="font-family:var(--font-mono)">userid=bob    token=B</text>
+    <rect x="30" y="166" width="160" height="28" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="110" y="185" font-size="11" text-anchor="middle" fill="currentColor">寫入 token A，寄給 alice</text>
+    <rect x="420" y="168" width="200" height="26" rx="6" fill="none" stroke="var(--icon-bad)" stroke-width="2"/>
+    <text x="430" y="185" font-size="11" text-anchor="start" fill="currentColor" font-weight="700" style="font-family:var(--font-mono)">userid=bob    token=A</text>
+    <line x1="400" y1="30" x2="400" y2="200" stroke="currentColor" stroke-width="1" opacity="0.3"/>
+    <use href="#icon-envelope" x="30" y="212" width="30" height="30" style="color:var(--text)"/>
+    <text x="68" y="232" font-size="11" text-anchor="start" fill="currentColor">alice 的信箱收到 token A；session 裡 token A 配的是 bob</text>
+  </svg>
+  <figcaption><span class="fig-num">圖 4.2.8-1</span> 兩個重設請求交錯寫入，bob 的 userid 配上 alice 收到的 token</figcaption>
+</figure>
+<p>alice 拿自己收到的 token A 走<a href="../../identity/authentication/index.html#password-reset">密碼重設流程</a>，伺服器核對 session 裡的 token 相符，再從同一個 session 讀出要重設的帳號，讀到的是 bob。交錯的順序要剛好，通常要送很多次才碰得上一次。</p>
+<p>email 相關的操作特別容易出現這類競態，因為很多網站在送出回應之後，才由背景執行緒寄信。假設 tickets.example.com 改 email 的功能 <code>POST /account/email</code> 一次只存一個待確認的 email：收到請求就把新位址寫進資料庫的 <code>pending_email</code>，送出回應之後，背景執行緒寄確認信。寄信時，收件人用的是請求帶來的位址，留在記憶體裡；信件內容與確認 token 卻是寄信當下從資料庫讀出的待確認 email。alice 同時送出兩個請求：</p>
+<div class="rr rr-solo" id="rc-email-own-rr"><div class="rr-pt">請求 1：alice 自己的另一個信箱</div><div class="rr-frame"><div class="rr-pane rr-req"><div class="rr-ph">Request</div><pre data-lang="http"><code><span class="ln"><span class="tok-method">POST</span> <span class="tok-path">/account/email</span> <span class="tok-keyword">HTTP/1.1</span></span><span class="ln"><span class="tok-header">Host:</span> <span class="tok-host">tickets.example.com</span></span><span class="ln"><span class="tok-header">Cookie:</span> <span class="tok-attr">session</span>=<span class="tok-value">a1b2…</span></span><span class="ln"><span class="tok-header">Content-Type:</span> application/x-www-form-urlencoded</span><span class="ln"></span><span class="ln"><span class="tok-param">email</span>=<span class="tok-value">alice0315%40mail.example.net</span></span></code></pre></div></div></div>
+<div class="rr rr-alt rr-solo" id="rc-email-crew-rr"><div class="rr-pt">請求 2：員工網域的位址</div><div class="rr-frame"><div class="rr-pane rr-req"><div class="rr-ph">Request</div><pre data-lang="http"><code><span class="ln"><span class="tok-method">POST</span> <span class="tok-path">/account/email</span> <span class="tok-keyword">HTTP/1.1</span></span><span class="ln"><span class="tok-header">Host:</span> <span class="tok-host">tickets.example.com</span></span><span class="ln"><span class="tok-header">Cookie:</span> <span class="tok-attr">session</span>=<span class="tok-value">a1b2…</span></span><span class="ln"><span class="tok-header">Content-Type:</span> application/x-www-form-urlencoded</span><span class="ln"></span><span class="ln"><span class="tok-param">email</span>=<span class="tok-value">kevin0412%40tixcrew.example.com</span></span></code></pre></div></div></div>
+<p>第二個請求在背景執行緒寄信之前改掉了資料庫裡的待確認 email：</p>
+<figure id="rc-email-race">
+  <svg viewBox="0 0 640 306" role="img" aria-labelledby="rc-email-race-t" style="color:var(--text)">
+    <title id="rc-email-race-t">時間由上往下：請求 1 把 alice0315@mail.example.net 存成待確認 email；回應之後，背景執行緒記下收件人 alice0315@mail.example.net；請求 2 把待確認 email 改成 kevin0412@tixcrew.example.com；背景執行緒寄信時從資料庫讀出 kevin0412@tixcrew.example.com 產生內容與 token。結果是寄到 alice0315@mail.example.net 的信，內容是確認 kevin0412@tixcrew.example.com 的連結</title>
+    <text x="190" y="18" font-size="11" text-anchor="middle" fill="currentColor" font-weight="700">網站程式</text>
+    <text x="512" y="18" font-size="11" text-anchor="middle" fill="currentColor" font-weight="700">資料庫的 pending_email</text>
+    <line x1="392" y1="28" x2="392" y2="228" stroke="currentColor" stroke-width="1" opacity="0.3"/>
+    <rect x="20" y="30" width="350" height="40" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="30" y="55" font-size="11" text-anchor="start" fill="currentColor">請求 1：存入待確認 email</text>
+    <text x="404" y="55" font-size="11" text-anchor="start" fill="currentColor" style="font-family:var(--font-mono)">alice0315@mail.example.net</text>
+    <rect x="20" y="80" width="350" height="40" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="30" y="97" font-size="11" text-anchor="start" fill="currentColor">回應請求 1，背景執行緒記下收件人：</text>
+    <text x="30" y="113" font-size="11" text-anchor="start" fill="currentColor" style="font-family:var(--font-mono)">alice0315@mail.example.net（記憶體）</text>
+    <text x="404" y="105" font-size="11" text-anchor="start" fill="currentColor" opacity="0.6">（不變）</text>
+    <rect x="20" y="130" width="350" height="40" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="30" y="155" font-size="11" text-anchor="start" fill="currentColor">請求 2：存入待確認 email，覆寫前一個</text>
+    <rect x="398" y="136" width="230" height="28" rx="6" fill="none" stroke="var(--icon-bad)" stroke-width="2"/>
+    <text x="404" y="155" font-size="11" text-anchor="start" fill="currentColor" style="font-family:var(--font-mono)">kevin0412@tixcrew.example.com</text>
+    <rect x="20" y="180" width="350" height="40" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="30" y="197" font-size="11" text-anchor="start" fill="currentColor">背景執行緒寄信：從資料庫讀待確認 email，</text>
+    <text x="30" y="213" font-size="11" text-anchor="start" fill="currentColor">產生信件內容與確認 token</text>
+    <text x="404" y="205" font-size="11" text-anchor="start" fill="currentColor">讀到 kevin0412@…</text>
+    <rect x="70" y="240" width="500" height="54" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.4"/>
+    <use href="#icon-envelope" x="82" y="252" width="30" height="30" style="color:var(--text)"/>
+    <text x="124" y="262" font-size="11" text-anchor="start" fill="currentColor">收件人：<tspan style="font-family:var(--font-mono)">alice0315@mail.example.net</tspan>（來自請求 1）</text>
+    <text x="124" y="282" font-size="11" text-anchor="start" fill="currentColor">內容：確認 <tspan style="font-family:var(--font-mono)">kevin0412@tixcrew.example.com</tspan> 的連結</text>
+  </svg>
+  <figcaption><span class="fig-num">圖 4.2.8-2</span> 收件人來自第一個請求，信件內容與 token 來自被覆寫的資料庫</figcaption>
+</figure>
+<p>信寄到 alice 自己的信箱，內容卻是確認 <code>kevin0412@tixcrew.example.com</code> 的連結。alice 打開這個連結，帳號的 email 就成了員工網域的位址；網站依 email 的網域判斷員工身分（見 <a href="../business-logic/index.html#trusted-users">Business Logic Vulnerabilities</a>），alice 就能進員工後台，不必真的擁有那個信箱。</p>
+<p>有些框架為了避免資料毀損，同一個 session 一次只處理一個請求，這種做法稱為 session 鎖（session-based locking），例如 PHP 內建的 session 處理模組就會這樣做。同一個 session 的請求因此被排隊依序處理，原本很容易重現的競態看起來就不存在；改用不同的 session 各送一個請求，就能同時處理：</p>
+<figure id="rc-session-lock">
+  <svg viewBox="0 0 640 196" role="img" aria-labelledby="rc-session-lock-t" style="color:var(--text)">
+    <title id="rc-session-lock-t">上半：同一個 session 的請求 A 與 B 同時抵達，B 要等 A 處理完才開始，依序處理。下半：A 與 B 用不同的 session，同時開始處理，時間重疊</title>
+    <text x="20" y="20" font-size="11" text-anchor="start" fill="currentColor" font-weight="700">同一個 session：排隊依序處理</text>
+    <text x="20" y="50" font-size="11" text-anchor="start" fill="currentColor">請求 A</text>
+    <rect x="100" y="36" width="180" height="20" rx="4" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="190" y="50" font-size="11" text-anchor="middle" fill="currentColor">處理</text>
+    <text x="20" y="80" font-size="11" text-anchor="start" fill="currentColor">請求 B</text>
+    <rect x="100" y="66" width="180" height="20" rx="4" fill="currentColor" opacity="0.15"/>
+    <text x="190" y="80" font-size="11" text-anchor="middle" fill="currentColor">等 session 鎖</text>
+    <rect x="280" y="66" width="180" height="20" rx="4" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="370" y="80" font-size="11" text-anchor="middle" fill="currentColor">處理</text>
+    <line x1="20" y1="104" x2="620" y2="104" stroke="currentColor" stroke-width="1" opacity="0.3"/>
+    <text x="20" y="126" font-size="11" text-anchor="start" fill="currentColor" font-weight="700">不同的 session：同時處理</text>
+    <text x="20" y="156" font-size="11" text-anchor="start" fill="currentColor">請求 A</text>
+    <rect x="100" y="142" width="180" height="20" rx="4" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="190" y="156" font-size="11" text-anchor="middle" fill="currentColor">處理（session 1）</text>
+    <text x="20" y="186" font-size="11" text-anchor="start" fill="currentColor">請求 B</text>
+    <rect x="100" y="172" width="180" height="20" rx="4" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="190" y="186" font-size="11" text-anchor="middle" fill="currentColor">處理（session 2）</text>
+    <text x="300" y="172" font-size="11" text-anchor="start" fill="currentColor">兩者的處理時間重疊，才可能碰撞</text>
+  </svg>
+  <figcaption><span class="fig-num">圖 4.2.8-3</span> 同一個 session 的請求依序處理，不同 session 才會同時處理</figcaption>
+</figure>
+<p>改 email 的兩個請求只要都以 alice 的身分改同一個 <code>pending_email</code>，用 alice 登入兩次得到的兩個 session 各送一個也會碰撞，所以網站有 session 鎖時，這個例子仍成立。密碼重設的例子要兩個請求寫同一個 session，網站若有 session 鎖，兩個重設請求只能依序執行，這個例子就不成立。</p>
+<aside class="practice" aria-label="Lab 練習">
+<p>PortSwigger Academy 的對應練習（主題頁 <a href="https://portswigger.net/web-security/race-conditions">Race conditions</a>）：</p>
+<ul>
+  <li><a href="https://portswigger.net/web-security/race-conditions/lab-race-conditions-single-endpoint">Single-endpoint race conditions</a>：對應改 email 的例子：Lab 的網站一次只存一個待確認 email，確認信在回應之後寄出；Lab 裡 carlos 的位址有管理員的邀請，相當於正文的員工網域位址。要觀察寄到自己信箱的確認信裡，寫的是哪一個位址。Lab 的信件用 Academy 的 exploit server 內建的 email client 收。</li>
+</ul>
+</aside>
+
+<h2 id="partial-construction"><span class="num">4.2.9</span> 建立到一半的資料</h2>
+<p>網站用多個步驟建立一筆資料時，中間會出現資料已經存在、欄位還沒填好的暫時狀態，這類競態稱為<strong>部分建立</strong>（partial construction）。例如註冊請求 <code>POST /register</code> 若先用一個 SQL 語句建立使用者，再用另一個語句寫入這個帳號的 API key（呼叫 API 時用來認證的一串值）。兩個語句之間，帳號已經存在，<code>api_key</code> 欄位卻還是未初始化的值（空值或 null）。這時有請求帶著特殊寫法的 API key（下圖的 <code>api-key[]</code>）呼叫需要認證的 API，就能以這個帳號的身分通過：</p>
+<figure id="rc-partial-timeline">
+  <svg viewBox="0 0 640 214" role="img" aria-labelledby="rc-partial-timeline-t" style="color:var(--text)">
+    <title id="rc-partial-timeline-t">註冊 dave 的處理：INSERT 使用者之後、寫入 api_key 之前，有一段 dave 已存在、api_key 未初始化的時間，用紅框標出 race window；一個帶 api-key[] 的 GET /api/account/key 請求落在這段時間內</title>
+    <defs><marker id="rc-partial-timeline-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+    <text x="20" y="18" font-size="11" text-anchor="start" fill="currentColor" font-weight="700" style="font-family:var(--font-mono)">POST /register 的處理（帳號 dave）</text>
+    <rect x="20" y="34" width="150" height="34" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="95" y="56" font-size="11" text-anchor="middle" fill="currentColor">INSERT 使用者 dave</text>
+    <rect x="176" y="30" width="264" height="42" rx="6" fill="none" stroke="var(--icon-bad)" stroke-width="2"/>
+    <text x="308" y="48" font-size="11" text-anchor="middle" fill="currentColor">dave 已存在</text>
+    <text x="308" y="64" font-size="11" text-anchor="middle" fill="currentColor" style="font-family:var(--font-mono)">api_key = null</text>
+    <rect x="446" y="34" width="174" height="34" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="533" y="56" font-size="11" text-anchor="middle" fill="currentColor">寫入 dave 的 api_key</text>
+    <text x="308" y="90" font-size="11" text-anchor="middle" fill="currentColor" font-weight="700">race window</text>
+    <rect x="20" y="132" width="430" height="26" rx="13" fill="var(--accent-soft)" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <text x="235" y="149" font-size="11" text-anchor="middle" fill="currentColor" style="font-family:var(--font-mono)">GET /api/account/key?user=dave&amp;api-key[]</text>
+    <path d="M308 130 V98" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#rc-partial-timeline-ah)"/>
+    <use href="#icon-check" x="470" y="132" width="26" height="26" style="color:var(--text)"/>
+    <text x="502" y="150" font-size="11" text-anchor="start" fill="currentColor">以 dave 通過認證</text>
+    <use href="#legend-input" x="20" y="186"/>
+  </svg>
+  <figcaption><span class="fig-num">圖 4.2.9-1</span> 帳號已建立、API key 還沒寫入時，API 請求落進這段時間</figcaption>
+</figure>
+<p>假設 dave 是另一個正在註冊的使用者，alice 知道這個帳號名稱，在 dave 註冊時不斷以 dave 的名義呼叫需要 API key 的 <code>GET /api/account/key</code>。落在這段時間內的請求，網站會拿請求帶的值和資料庫裡未初始化的值比對。一般的字串比對不會相符；但有些<a href="../../identity/authentication/index.html#stay-logged-in">框架</a>允許用特殊的參數寫法傳入陣列（一組值，不是單一字串）等非字串的值，這種值和未初始化的值比對時會被判為相等。下面的請求在參數名稱 <code>api-key</code> 後面加上 <code>[]</code>、不給值，這類框架把它解析成一個空的陣列：</p>
+<div class="rr rr-solo"><div class="rr-frame"><div class="rr-pane rr-req"><div class="rr-ph">Request</div><pre data-lang="http"><code><span class="ln"><span class="tok-method">GET</span> <span class="tok-path">/api/account/key</span>?<span class="tok-param">user</span>=<span class="tok-value">dave</span>&amp;<span class="tok-param">api-key[]</span> <span class="tok-keyword">HTTP/1.1</span></span><span class="ln"><span class="tok-header">Host:</span> <span class="tok-host">tickets.example.com</span></span></code></pre></div></div></div>
+<figure id="rc-partial-compare">
+  <svg viewBox="0 0 640 224" role="img" aria-labelledby="rc-partial-compare-t" style="color:var(--text)">
+    <title id="rc-partial-compare-t">左邊是 users 表 dave 那一列：窗口內 api_key 是 null，窗口後是 dave 的 key ak_dave_5c1e8f37。右邊是窗口內的兩種比對：一般字串 api-key=abc123 與 null 不符而被拒；api-key[] 解析成的空陣列與 null 判為相等而通過</title>
+    <text x="20" y="20" font-size="11" text-anchor="start" fill="currentColor" font-weight="700" style="font-family:var(--font-mono)">users：dave 這一列</text>
+    <rect x="20" y="32" width="242" height="30" rx="6" fill="var(--surface)" stroke="var(--icon-bad)" stroke-width="2"/>
+    <text x="30" y="52" font-size="11" text-anchor="start" fill="currentColor">窗口內：<tspan style="font-family:var(--font-mono)">api_key = null</tspan></text>
+    <rect x="20" y="72" width="242" height="30" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="30" y="92" font-size="11" text-anchor="start" fill="currentColor">窗口後：<tspan style="font-family:var(--font-mono)">api_key = ak_dave_5c1e8f37</tspan></text>
+    <line x1="271" y1="14" x2="271" y2="126" stroke="currentColor" stroke-width="1" opacity="0.3"/>
+    <text x="290" y="20" font-size="11" text-anchor="start" fill="currentColor" font-weight="700">窗口內的比對</text>
+    <rect x="280" y="32" width="170" height="26" rx="13" fill="var(--accent-soft)" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <text x="365" y="49" font-size="11" text-anchor="middle" fill="currentColor" style="font-family:var(--font-mono)">api-key=abc123</text>
+    <text x="458" y="50" font-size="11" text-anchor="start" fill="currentColor">比 null</text>
+    <use href="#icon-cross" x="506" y="32" width="26" height="26" style="color:var(--text)"/>
+    <text x="538" y="50" font-size="11" text-anchor="start" fill="currentColor">不符，拒絕</text>
+    <rect x="280" y="80" width="170" height="26" rx="13" fill="var(--accent-soft)" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <text x="365" y="97" font-size="11" text-anchor="middle" fill="currentColor" style="font-family:var(--font-mono)">api-key[]</text>
+    <text x="458" y="98" font-size="11" text-anchor="start" fill="currentColor">比 null</text>
+    <use href="#icon-check" x="506" y="80" width="26" height="26" style="color:var(--text)"/>
+    <text x="538" y="98" font-size="11" text-anchor="start" fill="currentColor">判為相等</text>
+    <text x="320" y="152" font-size="11" text-anchor="middle" fill="currentColor">窗口後 api_key 有值，兩種輸入都比不過</text>
+    <use href="#legend-input" x="20" y="194"/>
+  </svg>
+  <figcaption><span class="fig-num">圖 4.2.9-2</span> 窗口內未初始化的 API key，會和特殊寫法傳入的非字串值判為相等</figcaption>
+</figure>
+<p>網站原本只讓拿到 dave 的 API key 的人以 dave 的身分呼叫 API；alice 沒有這個 key，只要有一個請求落在這段時間內，就以 dave 的身分通過認證，讀到 dave 帳號的資料。用密碼代替 API key 時也有同樣的暫時狀態，但密碼存的是雜湊，輸入要先經過雜湊再比對，必須讓雜湊的結果符合未初始化的值，難度更高。</p>
+
+<h2 id="time-sensitive"><span class="num">4.2.10</span> 時間戳造成的漏洞</h2>
+<p>精準控制請求送達時間的技巧，有時會揭露競態以外的漏洞。假設重設密碼的請求 <code>POST /forgot-password</code> 用高解析度時間戳（精確到毫秒的時間數字）加上其他固定的輸入算出<a href="../../identity/authentication/index.html#stay-logged-in">雜湊</a>，當作重設 token，計算時沒有用到帳號名稱；它沒有用密碼學上安全的隨機值（無法預測、幾乎不可能重複的亂數）。重設連結同時帶著帳號名稱與 token：</p>
+<pre data-lang="url"><code><span class="tok-scheme">https</span>://<span class="tok-host">tickets.example.com</span><span class="tok-path">/reset-password</span>?<span class="tok-param">username</span>=<span class="tok-value">alice</span>&amp;<span class="tok-param">token</span>=<span class="tok-value">c578a5a80289…</span></code></pre>
+<p>兩個重設請求在同一毫秒被處理時，算出的 token 相同。alice 同時替自己和 bob 觸發重設，兩封信裡的 token 一樣；她把自己連結裡的 <code>username</code> 換成 bob，伺服器核對 token 通過，重設的就是 bob 的密碼：</p>
+<figure id="rc-timestamp-token">
+  <svg viewBox="0 0 640 268" role="img" aria-labelledby="rc-timestamp-token-t" style="color:var(--text)">
+    <title id="rc-timestamp-token-t">重設 alice 與重設 bob 兩個請求在同一毫秒 12:00:00.123 到達，token 函式以時間戳為輸入，算出同一個 token T，寄給 alice 與 bob 的信內容相同；alice 把重設連結的 username 從 alice 換成 bob，token 仍是 T，伺服器接受。下方對照：以安全隨機值產生時，兩封信的 token 各不相同</title>
+    <defs><marker id="rc-timestamp-token-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+    <rect x="20" y="28" width="150" height="26" rx="13" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="95" y="45" font-size="11" text-anchor="middle" fill="currentColor">重設 alice（session 1）</text>
+    <rect x="20" y="70" width="150" height="26" rx="13" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/>
+    <text x="95" y="87" font-size="11" text-anchor="middle" fill="currentColor">重設 bob（session 2）</text>
+    <text x="95" y="114" font-size="11" text-anchor="middle" fill="currentColor" style="font-family:var(--font-mono)">都在 12:00:00.123</text>
+    <rect x="220" y="36" width="190" height="52" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="1.4"/>
+    <text x="315" y="58" font-size="11" text-anchor="middle" fill="currentColor">雜湊（時間戳＋固定輸入）</text>
+    <text x="315" y="76" font-size="11" text-anchor="middle" fill="currentColor">沒有用到帳號名稱</text>
+    <path d="M172 41 H216" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#rc-timestamp-token-ah)"/>
+    <path d="M172 83 H216" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#rc-timestamp-token-ah)"/>
+    <path d="M412 50 H456" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#rc-timestamp-token-ah)"/>
+    <path d="M412 76 H456" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#rc-timestamp-token-ah)"/>
+    <use href="#icon-envelope" x="462" y="34" width="26" height="26" style="color:var(--text)"/>
+    <text x="494" y="52" font-size="11" text-anchor="start" fill="currentColor">給 alice：token T</text>
+    <use href="#icon-envelope" x="462" y="64" width="26" height="26" style="color:var(--text)"/>
+    <text x="494" y="82" font-size="11" text-anchor="start" fill="currentColor">給 bob：token T</text>
+    <text x="20" y="150" font-size="11" text-anchor="start" fill="currentColor" font-weight="700">alice 改過的重設連結</text>
+    <text x="20" y="180" font-size="11" text-anchor="start" fill="currentColor" style="font-family:var(--font-mono)">/reset-password?username=</text>
+    <rect x="190" y="164" width="44" height="24" rx="12" fill="var(--accent-soft)" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <text x="212" y="180" font-size="11" text-anchor="middle" fill="currentColor" style="font-family:var(--font-mono)">bob</text>
+    <text x="238" y="180" font-size="11" text-anchor="start" fill="currentColor" style="font-family:var(--font-mono)">&amp;token=T</text>
+    <use href="#icon-check" x="310" y="162" width="26" height="26" style="color:var(--text)"/>
+    <text x="342" y="180" font-size="11" text-anchor="start" fill="currentColor">token 相符，重設 bob 的密碼</text>
+    <line x1="20" y1="206" x2="620" y2="206" stroke="currentColor" stroke-width="1" opacity="0.3"/>
+    <text x="20" y="230" font-size="11" text-anchor="start" fill="currentColor" font-weight="700">對照：用安全隨機值產生</text>
+    <text x="20" y="252" font-size="11" text-anchor="start" fill="currentColor">同一毫秒的兩個請求也得到不同的 token，給 alice 的 token 換不到 bob 的帳號</text>
+    <use href="#legend-input" x="470" y="140"/>
+  </svg>
+  <figcaption><span class="fig-num">圖 4.2.10-1</span> 同一毫秒算出的 token 相同，換掉連結裡的帳號名稱仍被接受</figcaption>
+</figure>
+<p>網站若有 session 鎖，兩個請求要用不同的 session 送出，否則會被依序處理，時間戳就不同了。產生 token 的方式決定了同時觸發時會不會撞上同一個值，以及能不能被猜出來：</p>
+<div class="tbl-wrap"><table id="rc-token-methods">
+<caption><span class="tbl-num">表 4.2.10-1</span> 重設 token 的產生方式</caption>
+<thead><tr><th>產生方式</th><th>同時觸發兩次</th><th>能否預測</th></tr></thead>
+<tbody>
+<tr><td>時間戳（加其他固定輸入的雜湊）</td><td>同一刻得到同一個值</td><td>知道大約的時間就能縮小範圍</td></tr>
+<tr><td>計數器（每次加一）</td><td>得到不同的值，除非計數器本身有競態</td><td>拿到一個值，就推得出下一個</td></tr>
+<tr><td>密碼學上安全的隨機值</td><td>得到不同的值</td><td>無法預測</td></tr>
+</tbody>
+</table></div>
+<aside class="practice" aria-label="Lab 練習">
+<p>PortSwigger Academy 的對應練習（主題頁 <a href="https://portswigger.net/web-security/race-conditions">Race conditions</a>）：</p>
+<ul>
+  <li><a href="https://portswigger.net/web-security/race-conditions/lab-race-conditions-exploiting-time-sensitive-vulnerabilities">Exploiting time-sensitive vulnerabilities</a>：對應時間戳 token 的例子：Lab 的重設連結帶著帳號名稱與 token，token 的計算沒有用到帳號名稱，同一個 session 的請求會被 session 鎖依序處理。Lab 的 carlos 相當於正文的 bob。要觀察兩個帳號同時觸發重設時，兩封信裡的 token 是否相同。</li>
+</ul>
+</aside>
+<aside class="next" aria-label="下一節">
+<p>本節的漏洞都出在時間：同樣的請求，送達的時刻不同，結果就不同。下一章轉向網站畫面背後的 API：下一節 <a href="../../apis/api-testing/index.html">API Attack Surface</a> 談頁面上沒有按鈕的功能，網站的頁面不呼叫它，伺服器卻仍然接受請求。</p>
+</aside>
+
 </article>
-<nav class="pager" aria-label="上下節"><a class="prev" href="../../logic-timing/business-logic/index.html"><small>← prev</small><span class="num">5.1</span> Business Logic Vulnerabilities</a><a class="next" href="../../server-actions/ssrf/index.html"><small>next →</small><span class="num">6.1</span> Server-Side Request Forgery</a></nav>
+<nav class="pager" aria-label="上下節"><a class="prev" href="../../logic-timing/business-logic/index.html"><small>← prev</small><span class="num">4.1</span> Business Logic Vulnerabilities</a><a class="next" href="../../apis/api-testing/index.html"><small>next →</small><span class="num">5.1</span> API Attack Surface</a></nav>
 </main>
 </div>
 <footer class="sm-status"><span class="sm-s-main">33 sections</span><span class="sm-s-end">系統地圖</span></footer>
-<script src="../../assets/theme/theme.js?v=4e820eadd9"></script>
-<script src="../../assets/appendix.js?v=4e820eadd9"></script>
+<script src="../../assets/theme/theme.js?v=f11973e2dd"></script>
+<script src="../../assets/appendix.js?v=f11973e2dd"></script>
+<script type="application/json" id="sm-split-data">{"present":"../../present/s08/index.html","sec":"race-conditions","anchors":[["rc-coupon-scene",2],["rc-collision",3],["rc-coupon-timeline",4],["rc-coupon-shots",5],["rc-account-limit",6],["rc-ppp",7],["rc-multi-timeline",8],["rc-verified-shot",9]]}</script>
+<script src="../../assets/theme/split.js?v=f11973e2dd"></script>
 </body>
 </html>

@@ -22,14 +22,28 @@
 </form>
 <div class="sublinks" id="links"></div>
 </div>
+<div id="mine" hidden>
+<h2>帳號設定</h2>
+<form class="panel" id="ef" style="max-width:420px">
+<label for="nem">更新 email</label><input id="nem" name="email" autocomplete="off">
+<input type="hidden" name="csrf" id="ecsrf">
+<button type="submit" class="wide">更新 email</button>
+<p class="note" id="emsg" role="status"></p>
+</form>
+<form id="df" style="margin-top:14px"><input type="hidden" name="csrf" id="dcsrf"><button type="submit" class="ghost" id="del">刪除帳號</button></form>
+</div>
 <h2 id="th">我的票券</h2>
 <div id="tix"></div>
+<p class="note" id="tmsg" role="status"></p>
+<p class="meta credit" id="credit" hidden></p>
+<p class="meta" id="shop" hidden><a href="cart.html">購物車</a>｜<a href="giftcards.html">電子禮券</a>｜<a href="newsletter.html">訂閱電子報</a></p>
 </div>
 </main>
 <footer class="site"></footer>
 <script src="static/app.js"></script>
 <script src="common.js"></script>
 <script src="data.js"></script>
+<script src="shop.js"></script>
 <script>
 var params = new URLSearchParams(location.search);
 var viewer = currentUser();
@@ -37,6 +51,7 @@ function byId(v) {
   for (var n in PEOPLE) if (String(PEOPLE[n].id) === v || PEOPLE[n].guid === v) return n;
   return null;
 }
+var ORDER_ID = PEOPLE.alice.orderId;   // alice 的訂單編號（活動 3 的全票），資料在 common.js
 var curN, curMode;
 function show(n, mode) {
   curN = n; curMode = mode;   // mode: "self"、"other"（完整帳號頁）或 "public"（公開個人檔）
@@ -46,6 +61,7 @@ function show(n, mode) {
   document.getElementById("name").textContent = n;
   document.getElementById("avc").setAttribute("fill", p.color);
   document.getElementById("mail").textContent = emailOf(n);
+  document.querySelector(".who").classList.toggle("long", emailOf(n).length > 64);   // 很長的 email 時登出鈕不被擠窄
   var ex = document.getElementById("extra");
   if (mode === "public") {
     ex.textContent = "電話 " + p.phone + "｜API key " + p.apikey;
@@ -65,14 +81,56 @@ function show(n, mode) {
   if (n === viewer) {
     add("mailbox.html", "站內信箱"); add("account-change-password.html", "變更密碼");
     if (p.chat) add("static/chat/" + p.chat + ".txt", "客服對話紀錄");
+    if (isCrew(n)) add("crew.html", "員工後台");   // 依 email 網域判斷員工身分（第 4 章 4.1）
   }
+  document.getElementById("shop").hidden = n !== viewer;
+  var cr = document.getElementById("credit");   // 票券金餘額（users.credit）
+  cr.hidden = n !== viewer;
+  cr.textContent = "票券金餘額 " + money(creditOf(n));
   if (cookie("admin") === "true" || (viewer && roleOf(viewer) === "admin")) add("admin-panel.html", "管理後台");
+  var mine = n === viewer && mode === "self";
+  document.getElementById("mine").hidden = !mine;
+  if (mine) {
+    document.getElementById("ecsrf").value = csrfOf(n);
+    document.getElementById("dcsrf").value = csrfOf(n);
+    var nem = document.getElementById("nem");
+    if (!nem.dataset.init) {   // 只在第一次顯示時預填；之後重畫不覆蓋使用者已輸入的值
+      var pre = params.get("email");   // ?email= 只預填欄位，不送出
+      nem.value = pre !== null ? pre : emailOf(n);
+      nem.dataset.init = "1";
+    }
+  }
   var t = document.getElementById("tix");
-  if (p.ticket) {
+  if (p.ticket && !(n === "alice" && store.get("cancelled:" + ORDER_ID, false))) {
     var e = EVENTS[p.ticket];
     t.innerHTML = '<div class="tk"><span class="ic">' + ICON.ticket + '</span><div><b></b><span class="meta"></span></div><span class="tag" style="margin-left:auto">全票 × 1</span></div>';
     t.querySelector("b").textContent = e.title; t.querySelector(".meta").textContent = e.date + "｜" + e.venue;
-  } else { t.innerHTML = '<p class="meta">目前沒有票券。</p>'; }
+    if (mine && n === "alice") {   // 退票：POST /orders/cancel（orderId）；沒有 token、沒有確認頁
+      var cf = document.createElement("form"); cf.id = "cf"; cf.style.margin = "0";
+      cf.innerHTML = '<input type="hidden" name="orderId"><button type="submit" class="ghost">退票</button>';
+      cf.orderId.value = ORDER_ID;
+      cf.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        if (!viewer) return;
+        store.set("cancelled:" + cf.orderId.value, true);
+        show(curN, curMode);
+        document.getElementById("tmsg").textContent = "訂單 " + cf.orderId.value + " 已退票";
+      });
+      t.firstChild.appendChild(cf);
+    }
+  } else { t.innerHTML = ""; }
+  if (n === viewer) ordersOf(n).forEach(function (o) {   // 購物車結帳後的訂單（第 4 章）
+    o.items.forEach(function (it) {
+      if (it.kind !== "ticket" || it.quantity <= 0) return;
+      var e = EVENTS[it.eventId], d = document.createElement("div");
+      d.className = "tk"; d.style.marginTop = t.childNodes.length ? "10px" : "0";
+      d.innerHTML = '<span class="ic">' + ICON.ticket + '</span><div><b></b><span class="meta"></span></div><span class="tag" style="margin-left:auto"></span>';
+      d.querySelector("b").textContent = e.title; d.querySelector(".meta").textContent = e.date + "｜" + e.venue + "｜訂單 " + o.orderId;
+      d.querySelector(".tag").textContent = TICKET_NAME[it.ticket] + " × " + it.quantity;
+      t.appendChild(d);
+    });
+  });
+  if (!t.childNodes.length) t.innerHTML = '<p class="meta">目前沒有票券。</p>';
 }
 var userParam = params.get("user"), idParam = params.get("id");
 if (userParam !== null) {
@@ -92,6 +150,31 @@ document.getElementById("out").onclick = function () {
   clearSession();
   location.href = "login.html";
 };
+document.getElementById("ef").addEventListener("submit", function (ev) {   // POST /account/email 的模擬
+  ev.preventDefault();
+  var fd = new FormData(ev.target), em = document.getElementById("emsg");
+  if (!viewer) { em.textContent = "請先登入"; return; }
+  if (String(fd.get("csrf")) !== csrfOf(viewer)) { em.textContent = "CSRF token 不正確，請求被拒絕"; return; }
+  var ne = String(fd.get("email")).trim();
+  if (!ne) { em.textContent = "email 不可為空"; return; }
+  store.set("email:" + viewer, ne);
+  show(curN, curMode);
+  document.getElementById("nem").value = emailOf(viewer);
+  document.getElementById("emsg").textContent = "email 已更新為 " + emailOf(viewer);
+});
+document.getElementById("df").addEventListener("submit", function (ev) {   // POST /account/delete 的模擬：一鍵送出，不經確認頁
+  ev.preventDefault();
+  var dm = document.getElementById("emsg");
+  if (!viewer) { dm.textContent = "請先登入"; return; }
+  if (String(new FormData(ev.target).get("csrf")) !== csrfOf(viewer)) { dm.textContent = "CSRF token 不正確，請求被拒絕"; return; }
+  var d = store.get("deleted", []); d.push(viewer); store.set("deleted", d);
+  clearSession(); showLoggedOutNav();
+  document.getElementById("box").hidden = true;
+  var r = document.createElement("p"); r.id = "dres"; r.setAttribute("role", "status");
+  r.textContent = "帳號 " + viewer + " 已刪除，已登出。　";
+  var a = document.createElement("a"); a.href = "index.html"; a.textContent = "回活動列表";
+  r.appendChild(a); document.querySelector("main").appendChild(r);
+});
 document.getElementById("uf").addEventListener("submit", function (ev) {
   ev.preventDefault();
   var fd = new FormData(ev.target), msg = document.getElementById("msg");
